@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-country wedding planner</title>
+<meta name="claude:search" content="An interactive wedding planner for a couple holding two ceremonies in two countries. It has an overview with countdowns and what's next, a checklist grouped by planning phase, a budget in two currencies with a suggested split, a guest list where each guest gets priority, likelihood and RSVP for each wedding, a supplier tracker and open decisions. Cream background with soft teal and peach with fairy lights and sparkles, like a wedding planning binder or organiser app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="firebase-config.js" onerror="void 0"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light!important;--bg:#fcf8f0;--ink:#2b2621;--soft:#62564b;--mag:#336f69;--on:#fff;--hot:#a84d1c;--gold:#f2b48a;--card:#ffffff;--line:#e6dac6;--zone:#f5eee2;--co:#fdeee1;--uk:#e6f3f0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(30px,3.6vw,40px);margin-bottom:6px}h3{font-size:23px}
+a{color:inherit}
+.band{padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:linear-gradient(160deg,#d6ebe6 0%,#fbf5ea 55%,#fddcc4 100%);color:var(--ink);position:relative;overflow:hidden;padding-block:clamp(18px,2.6vw,32px)}
+header .in{position:relative;z-index:1}
+.top{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between;padding-right:min(18vw,200px)}
+.fl{position:absolute;right:0;top:0;width:min(46vw,460px);pointer-events:none}
+.big{display:flex;flex-wrap:wrap;gap:8px 32px}
+.big div{font-size:14px;color:var(--soft);line-height:1.3}.big b{display:block;font:600 clamp(26px,3.4vw,36px)/1.05 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+#tlwrap{margin-top:18px}
+.tl{position:relative;display:flex;height:40px;border-radius:10px;overflow:hidden;background:#ffffffb0;box-shadow:0 0 0 1px var(--line) inset}
+.tl span{position:relative;border-right:2px solid var(--bg);display:flex;align-items:center;padding:0 8px;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.tl span i{position:absolute;inset:0 auto 0 0;background:var(--gold);opacity:.65}
+.tl span em{position:relative;font-style:normal;font-weight:700}
+.pin{position:absolute;top:0;bottom:0;width:3px;background:var(--mag)}
+.tlx{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:6px}
+#mode{font-size:13px;color:var(--soft);margin-top:8px}
+nav{position:sticky;top:0;z-index:5;background:#fffaf1f0;border-block:1px solid var(--line);backdrop-filter:blur(6px);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;text-decoration:none;font-weight:700;color:var(--ink);padding:11px 13px;min-height:44px;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:var(--gold);color:var(--mag)}
+section{display:none}section.on{display:block}
+.lede{color:var(--soft);max-width:70ch;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 14px 50px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#3a2a1c;font:600 19px/34px 'Cormorant Garamond',serif;text-align:center}
+ol.steps b{display:block}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:600}
+.lab{display:block;font-size:13px;color:var(--soft);font-weight:600;margin-bottom:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-height:44px}
+textarea{min-height:110px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--mag);flex:none;margin:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--mag);color:var(--on)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.x{background:transparent;color:var(--hot);padding:6px 12px;border:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.bar input[type=search]{max-width:260px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--zone);color:var(--ink);border:1px solid var(--line);font-weight:600;padding:8px 14px}
+.chips button[aria-pressed=true]{background:var(--mag);color:var(--on);border-color:var(--mag)}
+.scroll{overflow-x:auto}
+.empty{padding:24px;text-align:center;color:var(--soft);background:var(--zone);border-radius:12px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-bottom:20px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:3px 0}
+.kv b{font-variant-numeric:tabular-nums}
+.meter{height:10px;border-radius:5px;background:var(--zone);overflow:hidden;margin:6px 0 8px;display:flex}
+.meter i{display:block;height:100%;background:var(--mag)}.meter i+i{background:var(--gold)}
+.num{font:600 32px/1.05 'Cormorant Garamond',Georgia,serif}
+.guess{font-size:15px;color:var(--soft)}
+.legal li{max-width:72ch;margin-bottom:6px}.legal ul{padding-left:20px}
+/* item lists */
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.row>*{flex:1 1 110px}
+.row>.grow{flex:3 1 240px}
+.row>.tight{flex:0 1 160px}
+.row>input[type=checkbox]{flex:none}
+.item{container-type:inline-size}
+@container (max-width:620px){.row>.grow{flex-basis:calc(100% - 60px)}.row>.tight,.row>*{flex-basis:120px}.row>.due{flex-basis:190px}.evp{grid-template-columns:minmax(0,1fr)}}
+.item input[type=text],.item input[type=number],.item input[type=month],.item select{border-color:transparent;background:var(--zone)}
+.item input.title{background:transparent}
+.evp select{background:transparent!important}
+.pl{flex:0 0 auto;display:flex;align-items:center;font-size:14px;font-weight:600}.pl input{margin:6px}
+.item input:hover,.item select:hover{border-color:var(--line)}
+.item .title{font-weight:700;font-size:17px}
+.item.done .title{text-decoration:line-through;color:var(--soft)}
+.item.late .due{color:var(--hot);font-weight:700}
+details.more>summary{cursor:pointer;color:var(--soft);font-size:14px;padding:8px 4px;min-height:40px;list-style:none;display:inline-flex;align-items:center}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:'+';font-weight:700;margin-right:6px}
+details.more[open]>summary::before{content:'–'}
+details.more .row{padding-bottom:8px}
+.group{margin:22px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.group .guess{flex:1}
+.group .meter{width:140px;margin:0}
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px;margin:4px 0}
+.evp{border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.evp.co{background:var(--co)}.evp.uk{background:var(--uk)}
+.evp h4{grid-column:1/-1;margin:2px 4px;font-size:14px}
+.evp select{padding:6px;font-size:15px}
+.evp.off{opacity:.7}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--zone)}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px}
+th{font-size:13px;text-align:start;color:var(--soft);padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.r{text-align:end}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:999px;display:none;align-items:center;gap:10px;z-index:9}
+#toast button{background:var(--gold);color:#3a1500;padding:6px 14px;min-height:36px}
+footer{color:var(--soft);font-size:14px}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:16px}#login[hidden],[hidden]{display:none!important}
+.pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 24px}
+.pie{display:flex;gap:14px;align-items:center}.pie svg{flex:none;width:120px;height:120px}
+.pie h4{margin:0 0 6px;font-size:15px}.pie ul{list-style:none;margin:0;padding:0;font-size:14px;flex:1}
+.pie li{display:flex;gap:6px;align-items:center;padding:1px 0}.pie li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.sw{width:11px;height:11px;border-radius:3px;flex:none}
+.gline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:48px;width:100%;text-align:start;font:inherit;color:var(--ink)}
+.gline:hover{border-color:var(--mag)}
+.gline .nm{font-weight:700;margin-right:4px;flex:0 1 auto}
+.gline .nm.blank{color:var(--soft);font-weight:400}
+.pn{font-size:13px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--zone);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.pn.co{background:var(--co)}.pn.uk{background:var(--uk)}
+.pn i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.gline .ed{margin-left:auto;color:var(--mag);font-size:14px;font-weight:700}
+#glist{gap:6px}
+@media(max-width:700px){.top{padding-right:0}.fl{opacity:.3}.group .meter{width:100%}}
+@media(prefers-reduced-motion:no-preference){nav a,button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+<svg class="fl" viewBox="0 0 460 260" aria-hidden="true"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe2b8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe2b8" stop-opacity="0"/></radialGradient></defs><path d="M0 18 Q90 70 195 64 T460 0" stroke="#8a7b6a" stroke-width="1.5" fill="none"/><circle cx="30" cy="36" r="14" fill="url(#glow)"/><circle cx="30" cy="36" r="4.5" fill="#fff4dc"/><path d="M30 22 v9" stroke="#8a7b6a" stroke-width="1.5"/><circle cx="85" cy="62" r="14" fill="url(#glow)"/><circle cx="85" cy="62" r="4.5" fill="#fff4dc"/><path d="M85 48 v9" stroke="#8a7b6a" stroke-width="1.5"/><circle cx="140" cy="76" r="14" fill="url(#glow)"/><circle cx="140" cy="76" r="4.5" fill="#fff4dc"/><path d="M140 62 v9" stroke="#8a7b6a" stroke-width="1.5"/><circle cx="195" cy="78" r="14" fill="url(#glow)"/><circle cx="195" cy="78" r="4.5" fill="#fff4dc"/><path d="M195 64 v9" stroke="#8a7b6a" stroke-width="1.5"/><circle cx="250" cy="70" r="14" fill="url(#glow)"/><circle cx="250" cy="70" r="4.5" fill="#fff4dc"/><path d="M250 56 v9" stroke="#8a7b6a" stroke-width="1.5"/><circle cx="305" cy="54" r="14" fill="url(#glow)"/><circle cx="305" cy="54" r="4.5" fill="#fff4dc"/><path d="M305 40 v9" stroke="#8a7b6a" stroke-width="1.5"/><circle cx="360" cy="34" r="14" fill="url(#glow)"/><circle cx="360" cy="34" r="4.5" fill="#fff4dc"/><path d="M360 20 v9" stroke="#8a7b6a" stroke-width="1.5"/><circle cx="410" cy="22" r="14" fill="url(#glow)"/><circle cx="410" cy="22" r="4.5" fill="#fff4dc"/><path d="M410 8 v9" stroke="#8a7b6a" stroke-width="1.5"/><path d="M120 121 Q120 130 129 130 Q120 130 120 139 Q120 130 111 130 Q120 130 120 121z" fill="#7fbdb3"/><path d="M230 144 Q230 150 236 150 Q230 150 230 156 Q230 150 224 150 Q230 150 230 144z" fill="#f2b48a"/><path d="M330 99 Q330 110 341 110 Q330 110 330 121 Q330 110 319 110 Q330 110 330 99z" fill="#f2b48a"/><path d="M400 143 Q400 150 407 150 Q400 150 400 157 Q400 150 393 150 Q400 150 400 143z" fill="#7fbdb3"/><path d="M60 89 Q60 95 66 95 Q60 95 60 101 Q60 95 54 95 Q60 95 60 89z" fill="#f2b48a"/><path d="M280 185 Q280 190 285 190 Q280 190 280 195 Q280 190 275 190 Q280 190 280 185z" fill="#7fbdb3"/><path d="M430 75 Q430 80 435 80 Q430 80 430 85 Q430 80 425 80 Q430 80 430 75z" fill="#7fbdb3"/><path d="M340 230c20-30 50-30 56-12-18 12-38 18-56 12z" fill="#9cc9bf"/><path d="M420 240c10-26 36-34 44-20-14 14-28 22-44 20z" fill="#7fbdb3"/><g transform="translate(380 190)"><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(0)"/><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(72)"/><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(144)"/><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(216)"/><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(288)"/><circle r="4" fill="#e8956b"/></g><g transform="translate(410 215)"><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(0)"/><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(72)"/><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(144)"/><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(216)"/><ellipse rx="7" ry="12" cy="-10" fill="#f6c3a0" transform="rotate(288)"/><circle r="4" fill="#e8956b"/></g></svg>
+<div class="in">
+ <div class="top"><h1 id="ttl">María and Alex</h1><div class="big" id="big"></div></div>
+ <div id="tlwrap">
+  <div class="tl" id="tl" aria-label="Planning phases from now to the Colombia wedding"></div>
+  <div class="tlx"><span>Dec 2026</span><span id="tlend">Aug 2028 · Colombia</span></div>
+ </div>
+ <div id="mode">Connecting to your saved planner…</div>
+</div>
+</header>
+<nav id="nav">
+ <a href="#start">Overview</a><a href="#timeline">Checklist</a><a href="#budget">Budget</a><a href="#guests">Guests</a><a href="#vendors">Suppliers</a><a href="#decisions">Decisions</a>
+</nav>
+
+<main>
+<section id="v-start" class="band"><div class="in">
+ <div class="grid">
+  <div>
+   <h2>Up next</h2>
+   <p class="lede">The next things on your checklist, soonest first. Tick them here or in Checklist.</p>
+   <div id="next" class="list"></div>
+   <h2 style="margin-top:28px">Start here</h2>
+   <ol class="steps">
+    <li><b>Agree the three big numbers together.</b>Total budget, who is contributing, and a rough guest count for each wedding. Put your first guesses in the form.</li>
+    <li><b>Pin down the civil wedding in London.</b>It is your legal marriage, so it comes first. Check María's UK status: it decides whether notice takes 29 or 70 days.</li>
+    <li><b>Choose the Colombian city or region.</b>Then plan a scouting trip for spring or summer 2027 to see venues and churches. Popular August dates book 12 to 18 months ahead.</li>
+    <li><b>Pick a window for the UK.</b>Before Colombia, so the civil marriage is done first. It changes your budget split and who travels when.</li>
+    <li><b>Start the guest wish list.</b>Add everyone in Guests and rate them per wedding. The counts drive venue size and budget.</li>
+   </ol>
+  </div>
+  <div class="card">
+   <h3>Your plans so far</h3>
+   <p class="guess">Grey hints are my guesses. Type over them and they save.</p>
+   <div class="form" id="sform"></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="v-timeline" class="band"><div class="in">
+ <h2>Checklist</h2>
+ <p class="lede">Working back from August 2028. Tick a task when it's done; open "details" for notes, the phase, or to delete it. UK tasks without a month wait for your UK date.</p>
+ <div class="bar"><div class="chips" id="tchips"></div><button class="ghost" id="thide" aria-pressed="false">Hide done</button><input type="search" id="tq" placeholder="Search tasks" aria-label="Search tasks"><button id="tadd">Add task</button></div>
+ <div id="tlist"></div>
+</div></section>
+
+<section id="v-budget" class="band"><div class="in">
+ <h2>Budget</h2>
+ <p class="lede">Each line keeps its own currency. Totals convert with your exchange rate from Overview. Committed means signed or agreed; paid is money already gone.</p>
+ <div id="bsum" class="sum"></div>
+ <div class="bar"><div class="chips" id="bchips"></div><button id="badd">Add line</button><button class="ghost" id="bcopy">Copy as CSV</button></div>
+ <div id="blist"></div>
+ <div class="card" style="margin-top:24px">
+  <h3>Suggested split</h3>
+  <p class="guess">A common rule of thumb for how couples divide a wedding budget, about. Set each wedding's budget in Overview to see amounts.</p>
+  <div class="scroll"><table id="split"></table></div>
+  <div class="bar" style="margin-top:12px"><button class="ghost" id="fillco">Fill empty Colombia estimates</button><button class="ghost" id="filluk">Fill empty UK estimates</button></div>
+ </div>
+</div></section>
+
+<section id="v-guests" class="band"><div class="in">
+ <h2>Guests</h2>
+ <p class="lede">Your wish list for both weddings. For each wedding, rate how much you want them there and how likely they are to come, then change the RSVP to Yes as people confirm. "Not invited" means they're only at the other wedding.</p>
+ <div id="gsum" class="sum"></div>
+ <details open class="card" style="margin-bottom:20px"><summary style="cursor:pointer;list-style:none"><h3 style="display:inline">Who's on the list</h3> <span class="guess">(click to hide or show the charts)</span></summary><div class="bar" style="margin-top:10px"><div class="chips" id="dchips2"></div></div><p class="guess">Guests named on the list; plus ones are not counted here. Hover a slice for its number.</p><div id="gdash" class="pies"></div></details>
+ <div class="bar"><div class="chips" id="gchips"></div><input type="search" id="gq" placeholder="Search guests" aria-label="Search guests"><button class="ghost" id="gcopy">Copy as CSV</button></div>
+ <details class="more card" style="margin-bottom:14px"><summary>Add many guests at once</summary>
+  <label for="bulk">Paste names, one per line</label><textarea id="bulk" placeholder="Tía Carmen&#10;Primo Andrés&#10;Sophie Turner"></textarea>
+  <div class="row" style="margin-top:8px"><label>Side<select id="bside"><option value="her">María's</option><option value="partner">Alex's</option><option value="both">Both</option></select></label><label>Type<select id="btype"></select></label><label>Invite to<select id="bwhere"><option value="both">Both weddings</option><option value="co">Colombia only</option><option value="uk">UK only</option></select></label><button id="bgo" style="flex:0 0 auto;align-self:end">Add all</button></div>
+ </details>
+ <div id="glist" class="list"></div>
+ <div class="bar" style="margin-top:14px"><button id="gadd">Add guest</button><span class="guess">Tip: press Enter in a name to add the next guest.</span></div>
+</div></section>
+
+<section id="v-vendors" class="band"><div class="in">
+ <h2>Suppliers</h2>
+ <p class="lede">Everyone you need to find, compare and book. Move each through the statuses as quotes come in. Add a second row of the same type to compare quotes.</p>
+ <div id="vsum" class="sum"></div>
+ <div class="bar"><div class="chips" id="vchips"></div><button id="vadd">Add supplier</button><button class="ghost" id="vcopy">Copy as CSV</button></div>
+ <div id="vlist" class="list"></div>
+</div></section>
+
+<section id="v-decisions" class="band"><div class="in">
+ <h2>Decisions</h2>
+ <p class="lede">The open questions that block other steps, with the month to settle them by.</p>
+ <div class="bar"><div class="chips" id="dchips"></div><button id="dadd">Add decision</button></div>
+ <div id="dlist" class="list"></div>
+ <div class="card legal" style="margin-top:28px">
+  <h3>Your plan: civil in the UK, Catholic in Colombia</h3>
+  <p class="guess">Checked December 2026 for England and Colombia. Rules change: confirm with the register office and the parish about 12 months before.</p>
+  <ul>
+   <li><b>The London civil wedding is your legal marriage.</b> You both give notice in person at a register office at least 29 full days before; notice lasts 12 months. If María is not British and has no settled status, the Home Office may extend this to 70 days, and her visa must allow marriage.</li>
+   <li><b>Then register it in Colombia.</b> At the Colombian consulate in London (registro civil de matrimonio), with the UK certificate apostilled and translated, so the marriage counts in Colombia too.</li>
+   <li><b>The Catholic wedding in Colombia.</b> The parish will ask for the civil certificate, recent baptism certificates and a pre-marriage course. Your London parish prepares the file and sends it to the parish in Colombia; allow 3 to 6 months. If Alex isn't Catholic, the Church gives permission for a mixed marriage; ask early.</li>
+   <li><b>One legal wedding is enough.</b> The UK recognises a marriage that was valid where it took place, so no extra UK paperwork is needed after Colombia.</li>
+  </ul>
+  <p>Sources: <a href="https://www.gov.uk/marriages-civil-partnerships/give-notice">gov.uk, giving notice</a> · <a href="https://www.gov.uk/marriages-civil-partnerships-abroad">gov.uk, marrying abroad</a> · <a href="https://www.cancilleria.gov.co/registro-civil">Cancillería, registro civil</a></p>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="in"><p>Saved automatically. Ask Claude in the Wedding project to update anything here.</p>
+ <p id="acct" hidden>Signed in as <b id="who"></b> · <button class="ghost" id="out">Sign out</button></p>
+ <div id="bk" class="bar" hidden><button class="ghost" id="exp">Download a backup</button><label class="ghost" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;font-size:16px">Import a backup<input type="file" id="imp" accept="application/json,.json" style="width:auto;min-height:0;border:0;padding:0;font-size:14px"></label></div>
+</div></footer>
+<div id="login" hidden><div class="card" style="max-width:420px;text-align:center"><h2>María and Alex</h2><p class="guess">Our wedding planner. Sign in with the Google account that has access.</p><button id="gbtn">Sign in with Google</button><p id="lerr" class="guess" style="color:var(--hot)"></p></div></div>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PH=[['p1','Foundations','2026-12','2027-03'],['p2','Book the big things','2027-04','2027-08'],['p3','Save the dates and suppliers','2027-09','2027-12'],['p4','Invitations and paperwork','2028-01','2028-04'],['p5','Final details','2028-05','2028-07'],['p6','Wedding month and after','2028-08','2028-09'],['uk','UK wedding, follows its date','','']];
+const CER=[['co','Colombia'],['uk','UK'],['both','Both']];
+const RS=[['','Not invited'],['inv','Invited'],['yes','Yes'],['no','No'],['maybe','Maybe']];
+const GT=[['','Type…'],['family','Family'],['friend','Friend'],['ff','Family friend'],['colleague','Colleague'],['plus','Plus one']];
+const IMP=[['','Want…'],['3','Must be there'],['2','Would love'],['1','Nice to have']];
+const CAN=[['','Can come…'],['high','Very likely'],['mid','Maybe'],['low','Unlikely']];
+const CW={high:.9,mid:.5,low:.15,'':.6};
+const CUR=[['GBP','GBP'],['COP','COP']];
+const CATS=[['Venue',20],['Food and drink',28],['Photo and video',10],['Music',6],['Flowers and decor',8],['Attire',8],['Rings',3],['Legal and admin',1],['Stationery',2],['Travel and stay',4],['Planner',6],['Other',4]];
+const BCAT=CATS.map(c=>[c[0],c[0]]);
+const VST=[['find','To find'],['res','Researching'],['quote','Quoted'],['booked','Booked'],['paid','Paid']];
+const SIDE=[['her','María\'s side'],['partner','Alex\'s side'],['both','Both sides']];
+const SF=[
+ ['partner','Partner\'s name','Alex'],['nat','Your nationalities','e.g. Colombian and British'],
+ ['coCity','Colombia city or region','guess: Medellín, Cartagena, Bogotá…'],['coDate','Colombia date','2028-08-12','date'],
+ ['ukCity','UK place','guess: London'],['ukDate','UK date','not set yet','date'],
+ ['coGuests','Colombia guests','guess: 120','number'],['ukGuests','UK guests','guess: 60','number'],
+ ['coBudget','Colombia budget, COP','guess: 120000000','number'],['ukBudget','UK budget, GBP','guess: 20000','number'],
+ ['rate','COP per £1','about 5200; update','number']
+];
+// field: [key,label,type,options,className]
+const L={
+ tasks:{main:[['done','Done','check'],['title','Task','text',0,'grow title'],['ceremony','For','sel',CER,'tight'],['due','By','month',0,'tight due']],more:[['notes','Notes','text',0,'grow'],['phase','Phase','sel',PH.map(p=>[p[0],p[1]])]],
+  blank:()=>({done:false,title:'',ceremony:'both',phase:'p1',due:'',notes:''}),sort:(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.ord||0)-(b.ord||0),chip:'ceremony',q:['title','notes'],box:'#tlist'},
+ budget:{main:[['item','Item','text',0,'grow title'],['cat','Category','sel',BCAT,'tight'],['cur','Currency','sel',CUR,'tight'],['est','Estimate','num'],['act','Committed','num'],['paid','Paid','num']],more:[['ceremony','Wedding','sel',CER.slice(0,2)],['notes','Notes','text',0,'grow']],
+  blank:()=>({ceremony:'co',cat:'Other',item:'',cur:'COP',est:'',act:'',paid:'',notes:''}),sort:(a,b)=>(a.ceremony||'').localeCompare(b.ceremony||'')||(a.ord||0)-(b.ord||0),chip:'ceremony',q:[],box:'#blist'},
+ guests:{main:[['name','Name','text',0,'grow title'],['type','Type','sel',GT,'tight'],['side','Side','sel',SIDE,'tight'],['plus','Plus one','check']],more:[['diet','Diet','text'],['contact','Contact','text'],['notes','Notes','text',0,'grow']],
+  ev:[['co','Colombia'],['uk','UK']],
+  blank:()=>({name:'',side:'her',type:'',coImp:'',coCan:'',ukImp:'',ukCan:'',co:'inv',uk:'inv',plus:false,diet:'',contact:'',notes:''}),sort:(a,b)=>(a.ord||0)-(b.ord||0),chip:'side',q:['name','notes','diet'],box:'#glist'},
+ vendors:{main:[['type','Type','text',0,'tight title'],['name','Name','text',0,'grow'],['status','Status','sel',VST,'tight'],['cur','Currency','sel',CUR,'tight'],['price','Price','num'],['dep','Paid so far','num']],more:[['ceremony','Wedding','sel',CER.slice(0,2)],['contact','Contact','text'],['notes','Notes','text',0,'grow']],
+  blank:()=>({ceremony:'co',type:'',name:'',status:'find',cur:'COP',price:'',dep:'',contact:'',notes:''}),sort:(a,b)=>(a.ceremony||'').localeCompare(b.ceremony||'')||(a.ord||0)-(b.ord||0),chip:'ceremony',q:[],box:'#vlist'},
+ decisions:{main:[['q','Question','text',0,'grow title'],['status','Status','sel',[['open','Open'],['done','Decided']],'tight'],['by','Decide by','month',0,'tight due']],more:[['answer','Decision','text',0,'grow'],['ceremony','For','sel',CER],['notes','Notes','text',0,'grow']],
+  blank:()=>({status:'open',q:'',ceremony:'both',by:'',answer:'',notes:''}),sort:(a,b)=>((b.status||'')>(a.status||'')?1:(b.status||'')<(a.status||'')?-1:0)||(a.by||'9999').localeCompare(b.by||'9999'),chip:'ceremony',q:[],box:'#dlist'}
+};
+const VIEW={timeline:'tasks',budget:'budget',guests:'guests',vendors:'vendors',decisions:'decisions'};
+const S={tasks:{},budget:{},guests:{},vendors:{},decisions:{}};
+let set={},db=null,live=false,view='start',hide=false;
+const F={tasks:'all',budget:'all',guests:'all',vendors:'all',decisions:'all'};
+const LS='wedding-planner-v1',timers={},pend=new Set();
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({S,set}))}catch(e){}};
+const lsLoad=()=>{try{const d=JSON.parse(localStorage.getItem(LS));if(d){Object.assign(S,d.S||{});set=d.set||{}}}catch(e){}};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const n=v=>+v||0;
+const rate=()=>n(set.rate)||5200;
+const toGBP=(v,c)=>c==='COP'?n(v)/rate():n(v);
+const fm=(v,c)=>(c==='COP'?'COP ':'£')+Math.round(v).toLocaleString('en-GB');
+const mlabel=m=>{if(!m)return'';const[y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleString('en-GB',{month:'short',year:'numeric'})};
+const nowM=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const note=t=>{$('#mode').textContent=t};
+
+function write(col,id,obj){
+ const k=col+'/'+id;pend.add(k);clearTimeout(timers[k]);
+ timers[k]=setTimeout(()=>{
+  if(db&&live)db.doc(k).set(obj).then(()=>pend.delete(k)).catch(e=>{pend.delete(k);note('Could not save a change: '+e.message)});
+  else{pend.delete(k);lsSave()}
+ },450);
+}
+function save(col,id,obj){if(col==='settings'){set=obj;write('settings','main',obj);summ();return}S[col][id]=obj;write(col,id,obj);summ();patchItem(col,id)}
+let undo=null,tt;
+function toast(msg,fn){$('#tmsg').textContent=msg;undo=fn;$('#tundo').style.display=fn?'':'none';$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('#toast').style.display='none',6000)}
+$('#tundo').onclick=()=>{if(undo)undo();undo=null;$('#toast').style.display='none'};
+function del(col,id){const old=S[col][id];delete S[col][id];const k=col+'/'+id;clearTimeout(timers[k]);pend.delete(k);
+ if(db&&live)db.doc(k).delete().catch(e=>note('Could not delete: '+e.message));else lsSave();
+ draw(col);summ();toast('Deleted',()=>{S[col][id]=old;write(col,id,old);draw(col);summ()})}
+
+function field(c,val,onch,withLabel){
+ const[k,l,t,o,cls]=c;let f;
+ if(t==='sel'){f=document.createElement('select');for(const[v,tx]of o){const op=document.createElement('option');op.value=v;op.textContent=tx;f.append(op)}}
+ else{f=document.createElement('input');f.type=t==='check'?'checkbox':t==='num'?'number':t==='month'?'month':'text';if(t==='num'){f.inputMode='decimal';f.placeholder=l}if(t==='text')f.placeholder=l}
+ f.dataset.k=k;f.setAttribute('aria-label',l);setv(f,val);
+ f.addEventListener(t==='check'||t==='sel'||t==='month'?'change':'input',()=>onch(k,t==='check'?f.checked:f.value));
+ if(withLabel&&t!=='check'){const w=el('label',cls||'');w.append(el('span','lab',l),f);return w}
+ if(cls)f.className=cls;return f;
+}
+function setv(f,v){if(f===document.activeElement)return;if(f.type==='checkbox')f.checked=!!v;else if(f.value!==String(v??''))f.value=v??''}
+
+function rows(col){const sp=L[col],f=F[col],qi=col==='tasks'?$('#tq'):col==='guests'?$('#gq'):null,q=qi?qi.value.trim().toLowerCase():'';
+ return Object.entries(S[col]).filter(([id,r])=>{
+  if(f!=='all'){if(col==='guests'){if(f==='co'||f==='uk'){if(!r[f])return false}else if(f==='must'){if(r.coImp!=='3'&&r.ukImp!=='3')return false}else if(r.side!==f)return false}
+   else if(r[sp.chip]!==f&&!(r[sp.chip]==='both'&&f!=='both'))return false}
+  if(col==='tasks'&&hide&&r.done)return false;
+  if(q&&!sp.q.some(k=>String(r[k]||'').toLowerCase().includes(q)))return false;return true}).sort((a,b)=>sp.sort(a[1],b[1]));}
+function mkItem(col,id){const sp=L[col],r=S[col][id],it=el('div','item');it.dataset.id=id;
+ const ch=(k,v)=>save(col,id,{...S[col][id],[k]:v});
+ if(col==='guests')it.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();add('guests',{side:S.guests[id].side,type:S.guests[id].type})}if(e.key==='Escape')closeG()});
+ const top=el('div','row');if(col==='guests'){const dn=el('button','','Done');dn.style.flex='0 0 auto';dn.onclick=closeG;queueMicrotask(()=>top.append(dn))}for(const c of sp.main){const f=field(c,r[c[0]],ch,false);if(c[2]==='check'&&col!=='tasks'){const w=el('label','pl');w.append(f,c[1]);top.append(w)}else top.append(f)}it.append(top);
+ if(sp.ev){const ev=el('div','ev');for(const[e,lab]of sp.ev){const p=el('div','evp '+e);p.dataset.ev=e;p.append(el('h4','',lab));
+   for(const c of [[e+'Imp','How much we want them','sel',IMP],[e+'Can','Can they come?','sel',CAN],[e,'RSVP','sel',RS]])p.append(field(c,r[c[0]],ch,false));ev.append(p)}it.append(ev)}
+ const d=el('details','more');d.append(el('summary','','details'));const mr=el('div','row');for(const c of sp.more)mr.append(field(c,r[c[0]],ch,true));
+ const b=el('button','x','Delete');b.style.flex='0 0 auto';b.style.alignSelf='end';b.onclick=()=>del(col,id);mr.append(b);d.append(mr);it.append(d);
+ deco(col,it,r);return it}
+function deco(col,it,r){
+ if(col==='tasks'){it.classList.toggle('done',!!r.done);it.classList.toggle('late',!r.done&&!!r.due&&r.due<nowM())}
+ if(col==='guests')for(const p of it.querySelectorAll('.evp'))p.classList.toggle('off',!r[p.dataset.ev]);
+}
+
+let openG=null;const SH={her:'María\'s',partner:'Alex\'s',both:'Both'};
+const IMPS={'3':'★★★','2':'★★','1':'★'},CANS={high:'very likely',mid:'maybe',low:'unlikely'},RSS={inv:'invited',yes:'yes',no:'no',maybe:'maybe'};
+const PAL=['#00917f','#d9682e','#4f6fc4','#c24f7f','#9a8a12'],GREY='#c9bfb1';
+function node(col,id){return col==='guests'&&openG!==id?mkLine(id):mkItem(col,id)}
+function closeG(){openG=null;draw('guests')}
+function mkLine(id){const r=S.guests[id],b=el('button','gline');b.type='button';b.dataset.id=id;
+ b.append(el('span','nm'+(r.name?'':' blank'),r.name||'No name yet'));
+ const pin=(t,cls,dot)=>{const p=el('span','pn'+(cls?' '+cls:''));if(dot){const i=el('i');i.style.background=dot;p.append(i)}p.append(t);b.append(p)};
+ const sd=SIDE.find(x=>x[0]===r.side);if(sd)pin(SH[sd[0]],'',PAL[SIDE.indexOf(sd)]);
+ const ty=GT.find(x=>x[0]===r.type&&x[0]);if(ty)pin(ty[1]);
+ for(const[e,l]of[['co','Colombia'],['uk','UK']]){if(!r[e])continue;pin([l,IMPS[r[e+'Imp']],CANS[r[e+'Can']],RSS[r[e]]].filter(Boolean).join(' · '),e)}
+ if(r.plus)pin('+1');if(r.diet)pin(r.diet);
+ b.append(el('span','ed','Edit'));b.onclick=()=>{openG=id;draw('guests');const it=document.querySelector('#glist [data-id="'+CSS.escape(id)+'"]');it?.querySelector('input[type=text]')?.focus()};return b}
+let dscope='all';
+function donut(title,parts){const tot=parts.reduce((s,p)=>s+p[1],0),w=el('div','pie'),R=50,C=2*Math.PI*R;const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 120 120');svg.setAttribute('role','img');svg.setAttribute('aria-label',title+': '+parts.map(p=>p[0]+' '+p[1]).join(', '));
+ const bg=document.createElementNS(NS,'circle');bg.setAttribute('cx',60);bg.setAttribute('cy',60);bg.setAttribute('r',R);bg.setAttribute('fill','none');bg.setAttribute('stroke','var(--zone)');bg.setAttribute('stroke-width',18);svg.append(bg);
+ let off=0;const nz=parts.filter(p=>p[1]>0).length;for(const[l,v,c]of parts){if(!v)continue;const len=v/tot*C,gap=nz>1?2:0;const a=document.createElementNS(NS,'circle');a.setAttribute('cx',60);a.setAttribute('cy',60);a.setAttribute('r',R);a.setAttribute('fill','none');a.setAttribute('stroke',c);a.setAttribute('stroke-width',18);a.setAttribute('stroke-dasharray',Math.max(0,len-gap)+' '+(C-Math.max(0,len-gap)));a.setAttribute('stroke-dashoffset',-off);a.setAttribute('transform','rotate(-90 60 60)');const t=document.createElementNS(NS,'title');t.textContent=l+': '+v+' ('+Math.round(v/tot*100)+'%)';a.append(t);svg.append(a);off+=len}
+ const tx=document.createElementNS(NS,'text');tx.setAttribute('x',60);tx.setAttribute('y',66);tx.setAttribute('text-anchor','middle');tx.setAttribute('font-size',22);tx.setAttribute('font-weight',700);tx.setAttribute('fill','var(--ink)');tx.textContent=tot;svg.append(tx);
+ const ul=el('ul');const h=el('div');h.append(el('h4','',title),ul);for(const[l,v,c]of parts){const li=el('li');const sw=el('span','sw');sw.style.background=c;li.append(sw,l,el('b','',v+(tot?' · '+Math.round(v/tot*100)+'%':'')));ul.append(li)}
+ w.append(svg,h);return w}
+function dash(){const box=$('#gdash');if(!box)return;box.textContent='';const G=Object.values(S.guests).filter(g=>dscope==='all'?(g.co||g.uk):g[dscope]);
+ if(!G.length){box.append(el('div','empty','Add guests to see the charts.'));return}
+ const imp=g=>dscope==='all'?String(Math.max(n(g.coImp),n(g.ukImp))||''):g[dscope+'Imp']||'';
+ const c=(f,v)=>G.filter(g=>f(g)===v).length;
+ box.append(
+  donut('By side',SIDE.map((s,i)=>[SH[s[0]],c(g=>g.side,s[0]),PAL[i]])),
+  donut('How much we want them',[['Must be there',c(imp,'3'),PAL[0]],['Would love',c(imp,'2'),PAL[1]],['Nice to have',c(imp,'1'),PAL[2]],['Not rated',c(imp,''),GREY]]),
+  donut('By type',[...GT.slice(1).map((t,i)=>[t[1],c(g=>g.type,t[0]),PAL[i]]),['Not set',c(g=>g.type||'',''),GREY]]),
+  donut(dscope==='all'?'Invited to':'RSVP',dscope==='all'?[['Both weddings',G.filter(g=>g.co&&g.uk).length,PAL[0]],['Colombia only',G.filter(g=>g.co&&!g.uk).length,PAL[1]],['UK only',G.filter(g=>g.uk&&!g.co).length,PAL[2]]]:[['Yes',c(g=>g[dscope],'yes'),PAL[0]],['Awaiting reply',c(g=>g[dscope],'inv'),PAL[2]],['Maybe',c(g=>g[dscope],'maybe'),PAL[4]],['No',c(g=>g[dscope],'no'),PAL[3]]])
+ )}
+function dchips(){const b=$('#dchips2');b.textContent='';for(const[v,l]of[['all','All guests'],['co','Colombia'],['uk','UK']]){const x=el('button','',l);x.setAttribute('aria-pressed',dscope===v);x.onclick=()=>{dscope=v;dchips();dash()};b.append(x)}}
+dchips();
+function emptyMsg(col){return Object.keys(S[col]).length?'Nothing matches this filter.':col==='guests'?'No guests yet. Add the first one, paste a list with "Add many guests at once", or send Claude your list.':'Nothing here yet.'}
+function draw(col){const box=$(L[col].box);if(!box)return;const list=rows(col);box.textContent='';
+ if(!list.length){box.append(el('div','empty',emptyMsg(col)));return}
+ if(col==='tasks'){for(const p of PH){const g=list.filter(([,r])=>(r.phase||'p1')===p[0]);if(!g.length)continue;const all=Object.values(S.tasks).filter(t=>t.phase===p[0]),dn=all.filter(t=>t.done).length;
+   const h=el('div','group');h.append(el('h3','',p[1]),el('span','guess',p[2]?mlabel(p[2])+' to '+mlabel(p[3]):'Give these months once the UK date is set'));const m=el('div','meter');const i=el('i');i.style.width=(all.length?dn/all.length*100:0)+'%';m.append(i);h.append(m,el('span','pill',dn+' of '+all.length));
+   const ls=el('div','list');ls.dataset.group=p[0];for(const[id]of g)ls.append(mkItem(col,id));box.append(h,ls)}return}
+ if(col==='budget'||col==='vendors'){for(const[e,lab]of [['co','Colombia'],['uk','UK']]){const g=list.filter(([,r])=>r.ceremony===e);if(!g.length)continue;const h=el('div','group');h.append(el('h3','',lab));const ls=el('div','list');ls.dataset.group=e;for(const[id]of g)ls.append(mkItem(col,id));box.append(h,ls)}return}
+ for(const[id]of list)box.append(node(col,id))}
+function patchItem(col,id){for(const it of document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`)){const r=S[col][id];if(!r)continue;if(!it.closest(L[col].box)&&!it.closest('#next'))continue;if(it.classList.contains('gline')){it.replaceWith(mkLine(id));continue}for(const f of it.querySelectorAll('[data-k]'))setv(f,r[f.dataset.k]);deco(col,it,r)}}
+function patch(col){const box=$(L[col].box);if(!box)return;
+ if(!box.contains(document.activeElement)){draw(col);return}
+ const want=new Set(rows(col).map(x=>x[0]));for(const it of [...box.querySelectorAll('.item,.gline')])if(!want.has(it.dataset.id))it.remove();else patchItem(col,it.dataset.id);
+ const have=new Set([...box.querySelectorAll('.item,.gline')].map(r=>r.dataset.id));const tgt=box.querySelector('.list:last-of-type')||box;for(const id of want)if(!have.has(id))tgt.append(node(col,id))}
+
+function chips(col,sel,opts){const box=$(sel);box.textContent='';for(const[v,l]of opts){const b=el('button','',l);b.setAttribute('aria-pressed',F[col]===v);b.onclick=()=>{F[col]=v;chips(col,sel,opts);draw(col)};box.append(b)}}
+$('#thide').onclick=e=>{hide=!hide;e.currentTarget.setAttribute('aria-pressed',hide);e.currentTarget.textContent=hide?'Show done':'Hide done';draw('tasks')};
+$('#tq').oninput=()=>draw('tasks');$('#gq').oninput=()=>draw('guests');
+const add=(col,extra)=>{const id=nid();if(col==='guests')openG=id;const o={...L[col].blank(),...extra,ord:Date.now()};S[col][id]=o;write(col,id,o);F[col]='all';draw(col);summ();const it=document.querySelector(`${L[col].box} [data-id="${id}"]`);if(it){it.scrollIntoView({block:'center'});it.querySelector('input[type=text]')?.focus()}};
+$('#tadd').onclick=()=>add('tasks',{due:nowM()});$('#badd').onclick=()=>add('budget');$('#gadd').onclick=()=>add('guests');$('#vadd').onclick=()=>add('vendors');$('#dadd').onclick=()=>add('decisions');
+for(const[v,t]of GT){const o=document.createElement('option');o.value=v;o.textContent=v?t:'Not set';$('#btype').append(o)}
+$('#bgo').onclick=()=>{const names=$('#bulk').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!names.length)return;const w=$('#bwhere').value;let t=Date.now();
+ for(const name of names){const id=nid()+(t%1000),o={...L.guests.blank(),name,side:$('#bside').value,type:$('#btype').value,co:w==='uk'?'':'inv',uk:w==='co'?'':'inv',ord:t++};S.guests[id]=o;write('guests',id,o)}
+ $('#bulk').value='';F.guests='all';draw('guests');summ();toast('Added '+names.length+' guest'+(names.length>1?'s':''))};
+function csv(col){const sp=L[col],cs=[...sp.main,...(sp.ev?sp.ev.flatMap(([e,l])=>[[e+'Imp',l+' want','sel',IMP],[e+'Can',l+' can come','sel',CAN],[e,l+' RSVP','sel',RS]]):[]),...sp.more],esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ return[cs.map(c=>esc(c[1])).join(','),...rows(col).map(([,r])=>cs.map(c=>{const v=r[c[0]];return esc(c[2]==='sel'?(c[3].find(o=>o[0]===v)||['',v])[1]:v)}).join(','))].join('\n')}
+for(const[b,col]of[['#bcopy','budget'],['#gcopy','guests'],['#vcopy','vendors']])$(b).onclick=()=>{navigator.clipboard.writeText(csv(col)).then(()=>toast('Copied. Paste into a spreadsheet.'),()=>toast('Copy was blocked by the browser.'))};
+function fill(cer){const tgt=n(set[cer==='co'?'coBudget':'ukBudget']);if(!tgt){toast('Set the '+(cer==='co'?'Colombia':'UK')+' budget in Overview first.');return}const cur=cer==='co'?'COP':'GBP';let c=0;
+ for(const[cat,p]of CATS){const ls=Object.entries(S.budget).filter(([,b])=>b.ceremony===cer&&b.cat===cat);const empty=ls.filter(([,b])=>!n(b.est));if(!empty.length)continue;const used=ls.reduce((s,[,b])=>s+(n(b.est)?toGBP(b.est,b.cur):0),0);const left=Math.max(0,tgt*p/100/(cur==='COP'?rate():1)-used);
+  for(const[id,b]of empty){const v=left/empty.length*(b.cur==='COP'?rate():1);const r=b.cur==='COP'?Math.round(v/100000)*100000:Math.round(v/50)*50;S.budget[id]={...b,est:String(r)};write('budget',id,S.budget[id]);c++}}
+ draw('budget');summ();toast(c?'Filled '+c+' estimates from the suggested split.':'No empty estimates to fill.')}
+$('#fillco').onclick=()=>fill('co');$('#filluk').onclick=()=>fill('uk');
+
+function sform(){const box=$('#sform');if(!box.children.length){for(const[k,l,ph,t]of SF){const lab=el('label','',l);const i=document.createElement('input');i.id='s-'+k;i.type=t||'text';i.placeholder=ph;if(t==='number')i.inputMode='decimal';i.dataset.k=k;i.addEventListener(t==='date'?'change':'input',()=>save('settings','main',{...set,[k]:i.value}));lab.append(i);box.append(lab)}}
+ for(const i of box.querySelectorAll('input'))setv(i,set[i.dataset.k])}
+
+function kv(c,a,b,hot){const r=el('div','kv');const bb=el('b','',b);if(hot)bb.style.color='var(--hot)';r.append(el('span','',a),bb);c.append(r)}
+function summ(){
+ const today=new Date(),cod=set.coDate?new Date(set.coDate+'T12:00'):new Date(2028,7,12,12),ukd=set.ukDate?new Date(set.ukDate+'T12:00'):null;
+ const days=d=>Math.max(0,Math.ceil((d-today)/864e5));
+ const T=Object.values(S.tasks),done=T.filter(t=>t.done).length;
+ const G=Object.values(S.guests),cnt=k=>G.filter(g=>g[k]).reduce((s,g)=>s+1+(g.plus?1:0),0);
+ $('#ttl').textContent='María and '+(set.partner||'Alex');
+ const big=$('#big');big.textContent='';
+ for(const[v,l]of[[days(cod).toLocaleString('en-GB'),'days to Colombia'+(set.coDate?'':', if 12 Aug')],[ukd?days(ukd).toLocaleString('en-GB'):'Not set',ukd?'days to the UK':'UK date'],[done+' of '+T.length,'tasks done'],[cnt('co')+' / '+cnt('uk'),'guests, Colombia / UK']]){const d=el('div');d.append(el('b','',v),l);big.append(d)}
+ $('#tlend').textContent=cod.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+' · Colombia';
+ const tl=$('#tl');tl.textContent='';const st=new Date(2026,11,1),span=cod-st;
+ for(const p of PH.slice(0,6)){const pt=T.filter(t=>t.phase===p[0]),pd=pt.filter(t=>t.done).length;const[y1,m1]=p[2].split('-'),[y2,m2]=p[3].split('-');
+  const s=el('span');s.style.flex=(y2-y1)*12+(m2-m1)+1;s.title=p[1]+': '+pd+' of '+pt.length+' done';const i=el('i');i.style.width=(pt.length?pd/pt.length*100:0)+'%';s.append(i,el('em','',p[1]));tl.append(s)}
+ const pin=el('div','pin');pin.style.left=Math.min(99,Math.max(0,(today-st)/span*100))+'%';pin.title='Today';tl.append(pin);
+ // up next
+ const nx=$('#next');if(!nx.contains(document.activeElement)){nx.textContent='';const up=Object.entries(S.tasks).filter(([,t])=>!t.done&&t.due).sort((a,b)=>L.tasks.sort(a[1],b[1])).slice(0,6);
+  if(!up.length)nx.append(el('div','empty',T.length?'Everything with a date is done.':'Loading your checklist…'));for(const[id]of up)nx.append(mkItem('tasks',id))}
+ // budget
+ const bs=$('#bsum');bs.textContent='';const B=Object.values(S.budget),V=Object.values(S.vendors);
+ for(const[cer,l,cur,tgt]of[['co','Colombia','COP',n(set.coBudget)],['uk','UK','GBP',n(set.ukBudget)]]){
+  const Lb=B.filter(b=>b.ceremony===cer),sum=k=>Lb.reduce((s,b)=>s+toGBP(b[k],b.cur),0),nat=g=>cur==='COP'?g*rate():g;
+  const est=sum('est'),act=sum('act'),paid=sum('paid'),tg=cur==='COP'?tgt/rate():tgt,base=Math.max(tg,est,act,1);
+  const c=el('div','card');c.append(el('h3','',l),el('div','num',fm(nat(est),cur)),el('div','guess','estimated, about '+fm(est,'GBP')+(tgt?' · budget '+fm(tgt,cur):' · no budget set yet')));
+  const m=el('div','meter');m.title='Paid (magenta) and committed (gold)';const i1=el('i');i1.style.width=paid/base*100+'%';const i2=el('i');i2.style.width=Math.max(0,act-paid)/base*100+'%';m.append(i1,i2);c.append(m);
+  kv(c,'Committed',fm(nat(act),cur));kv(c,'Paid',fm(nat(paid),cur));if(tg){const left=tg-Math.max(est,act);kv(c,left<0?'Over budget':'Left in budget',fm(Math.abs(nat(left)),cur),left<0)}
+  bs.append(c)}
+ const all=B.reduce((s,b)=>s+toGBP(b.est,b.cur),0),allp=B.reduce((s,b)=>s+toGBP(b.paid,b.cur),0),tgt=n(set.ukBudget)+n(set.coBudget)/rate();
+ const tot=el('div','card');tot.append(el('h3','','Both weddings'),el('div','num',fm(all,'GBP')),el('div','guess','estimated in pounds, '+fm(allp,'GBP')+' paid'+(tgt?', against '+fm(tgt,'GBP')+' budget':'')+'. Rate: '+rate().toLocaleString('en-GB')+' COP per £1.'));bs.append(tot);
+ // split table
+ const sp=$('#split');sp.textContent='';const hr=el('tr');for(const h of['Category','Share','Colombia','UK'])hr.append(el('th',h==='Category'?'':'r',h));const th=el('thead');th.append(hr);const tb=el('tbody');
+ for(const[cat,p]of CATS){const tr=el('tr');tr.append(el('td','',cat),el('td','r',p+'%'),el('td','r',n(set.coBudget)?fm(n(set.coBudget)*p/100,'COP'):'–'),el('td','r',n(set.ukBudget)?fm(n(set.ukBudget)*p/100,'GBP'):'–'));tb.append(tr)}sp.append(th,tb);
+ // guests
+ const gs=$('#gsum');gs.textContent='';for(const[k,l]of[['co','Colombia'],['uk','UK']]){const Lg=G.filter(g=>g[k]),c=el('div','card');const tg=n(set[k==='co'?'coGuests':'ukGuests']);
+  const ex=Lg.reduce((s,g)=>s+(g[k]==='no'?0:(g[k]==='yes'?1:CW[g[k+'Can']||'']))*(1+(g.plus?1:0)),0);
+  c.append(el('h3','',l),el('div','num',String(cnt(k))),el('div','guess','on the list, incl. +1s'+(tg?' · aiming for '+tg:'')));
+  kv(c,'Likely to come, estimate',String(Math.round(ex)),tg&&ex>tg);kv(c,'Must be there',String(Lg.filter(g=>g[k+'Imp']==='3').length));
+  for(const[v,lab]of RS.slice(1)){const x=Lg.filter(g=>g[k]===v).reduce((s,g)=>s+1+(g.plus?1:0),0);kv(c,v==='inv'?'Awaiting reply':'Said '+lab.toLowerCase(),String(x))}gs.append(c)}
+ dash();
+ const vs=$('#vsum');vs.textContent='';for(const[k,l]of[['co','Colombia'],['uk','UK']]){const Lv=V.filter(v=>v.ceremony===k),c=el('div','card');const bk=Lv.filter(v=>v.status==='booked'||v.status==='paid').length;
+  c.append(el('h3','',l),el('div','num',bk+' of '+Lv.length),el('div','guess','suppliers booked'));const m=el('div','meter');const i=el('i');i.style.width=(Lv.length?bk/Lv.length*100:0)+'%';m.append(i);c.append(m);vs.append(c)}
+}
+
+function route(){const h=location.hash.slice(1);view=['start','timeline','budget','guests','vendors','decisions'].includes(h)?h:'start';
+ for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+view);
+ for(const a of document.querySelectorAll('nav a'))if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ $('#tlwrap').style.display=view==='start'?'':'none';
+ if(VIEW[view])draw(VIEW[view]);
+ const hh=$('header').offsetHeight;if(scrollY>hh)scrollTo(0,hh)}
+addEventListener('hashchange',route);
+
+chips('tasks','#tchips',[['all','All'],...CER]);chips('budget','#bchips',[['all','All'],...CER.slice(0,2)]);chips('vendors','#vchips',[['all','All'],...CER.slice(0,2)]);chips('decisions','#dchips',[['all','All'],...CER]);
+chips('guests','#gchips',[['all','All'],['co','Colombia'],['uk','UK'],['must','Must be there'],['her','María\'s side'],['partner','Alex\'s side']]);
+
+function refresh(col){summ();if(col==='settings'){sform();return}if(VIEW[view]===col)patch(col)}
+function local(msg){if(live)return;db=null;lsLoad();note(msg);sform();summ();route()}
+function connect(d,to){
+ db=d;
+ const ok=()=>{clearTimeout(to);if(!live){live=true;note('Saved online automatically.')}};
+ const fail=e=>{clearTimeout(to);note(e&&e.code==='permission-denied'?'This account does not have access to the planner. Sign in with the Google account that was added.':'Could not load your saved planner: '+(e&&e.message||'unknown error'))};
+ for(const col of Object.keys(S))db.collection(col).onSnapshot(snap=>{ok();const m={};for(const d of snap.docs){const id=d.id??d.ref?.id;m[id]=pend.has(col+'/'+id)?S[col][id]:d.data()}for(const k of pend)if(k.startsWith(col+'/')){const id=k.slice(col.length+1);if(S[col][id])m[id]=S[col][id]}S[col]=m;refresh(col)},fail);
+ db.doc('settings/main').onSnapshot(snap=>{ok();if(!pend.has('settings/main')&&snap.exists)set={...snap.data()};refresh('settings')},fail);
+}
+const loadScript=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=rej;document.head.append(t)});
+async function loadFB(cfg){
+ const b='https://www.gstatic.com/firebasejs/10.12.2/';
+ try{for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(b+f)}catch(e){local('Could not reach the database. Check your internet connection and reload.');return}
+ firebase.initializeApp(cfg);const auth=firebase.auth();
+ $('#gbtn').onclick=()=>{$('#lerr').textContent='';auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$('#lerr').textContent='Sign-in did not work: '+e.message})};
+ $('#out').onclick=()=>auth.signOut().then(()=>location.reload());
+ auth.onAuthStateChanged(u=>{if(!u){$('#login').hidden=false;note('Please sign in.');return}$('#login').hidden=true;$('#acct').hidden=false;$('#who').textContent=u.email;if(!db)connect(firebase.firestore(),0)});
+}
+function backup(){return JSON.stringify({...S,settings:set},null,1)}
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));const d=new Date();a.download='wedding-planner-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';document.body.append(a);a.click();a.remove()};
+$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());let c=0;
+ for(const col of Object.keys(S)){const m=d[col]||{};for(const id in m){if(!/^[\w-]{1,60}$/.test(id))continue;S[col][id]=m[id];write(col,id,m[id]);c++}}
+ if(d.settings&&typeof d.settings==='object'){set={...set,...d.settings};write('settings','main',set);sform()}
+ for(const col of Object.keys(S))draw(col);summ();toast('Imported '+c+' items.')}catch(err){toast('That file could not be read.')}e.target.value=''};
+function start(){
+ sform();summ();route();
+ const cfg=window.FIREBASE_CONFIG;
+ if(cfg&&cfg.apiKey){$('#bk').hidden=false;note('Connecting…');loadFB(cfg);return}
+ const to=setTimeout(()=>local('Saving in this browser only for now: the planner could not reach its online storage.'),10000);
+ const u=window.claude?.use?window.claude.use('db'):Promise.resolve(null);
+ u.then(d=>{if(!d){clearTimeout(to);local('Saving in this browser only.');return}connect(d,to)},()=>local('Saving in this browser only.'));
+}
+start();
+}
+</script>
+</body>
+</html>
