@@ -109,10 +109,10 @@ td{padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 #toast button{background:var(--gold);color:#3a1500;padding:6px 14px;min-height:36px}
 footer{color:var(--soft);font-size:14px}
 #login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:16px}#login[hidden],[hidden]{display:none!important}
-.pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 24px}
+.pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px 24px}
 .pie{display:flex;gap:14px;align-items:center}.pie svg{flex:none;width:120px;height:120px}
 .pie h4{margin:0 0 6px;font-size:15px}.pie ul{list-style:none;margin:0;padding:0;font-size:14px;flex:1}
-.pie li{display:flex;gap:6px;align-items:center;padding:1px 0}.pie li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.pie li{display:flex;gap:6px;align-items:center;padding:1px 0}.pie li b{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sw{width:11px;height:11px;border-radius:3px;flex:none}
 .gline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:48px;width:100%;text-align:start;font:inherit;color:var(--ink)}
 .gline:hover{border-color:var(--mag)}
@@ -123,6 +123,22 @@ footer{color:var(--soft);font-size:14px}
 .pn i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .gline .ed{margin-left:auto;color:var(--mag);font-size:14px;font-weight:700}
 #glist{gap:6px}
+.gline{position:relative}.gline .gx{margin-left:6px;background:transparent;color:var(--hot);border:1px solid var(--line);padding:4px 12px;min-height:34px;font-size:14px}
+.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px;margin:0 0 10px}
+.gf label{font-size:13px;color:var(--soft);font-weight:600;display:flex;flex-direction:column;gap:3px}
+.gf select{padding:7px 8px;font-size:15px}
+.gcount{font-size:14px;color:var(--soft)}
+.us{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:12px;padding:12px 16px;min-height:52px;margin-bottom:6px;border:1px solid #efc9a8;
+ background:linear-gradient(110deg,#fff7ec 0%,#fde6d2 30%,#e3f3ef 55%,#fff7ec 80%);background-size:250% 100%;position:relative;overflow:hidden}
+.us b{font:600 22px/1.1 'Cormorant Garamond',serif;color:#2b2621}
+.us .pn{background:#fff;border:1px solid #efc9a8}
+.us .tw{position:absolute;width:10px;height:10px;pointer-events:none;background:radial-gradient(circle,#fff 0 20%,#f2b48a 21% 45%,transparent 46%)}
+.us .tw::before,.us .tw::after{content:'';position:absolute;left:50%;top:50%;background:#f2b48a;transform:translate(-50%,-50%)}
+.us .tw::before{width:2px;height:14px}.us .tw::after{width:14px;height:2px}
+.spark{display:inline-block}
+@media(prefers-reduced-motion:no-preference){.us{animation:shimmer 6s linear infinite}.us .tw{animation:tw 2.4s ease-in-out infinite}.spark{animation:tw 2.4s ease-in-out infinite}}
+@keyframes shimmer{to{background-position:-250% 0}}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
 @media(max-width:700px){.top{padding-right:0}.fl{opacity:.3}.group .meter{width:100%}}
 @media(prefers-reduced-motion:no-preference){nav a,button{transition:background .15s}}
 </style>
@@ -192,14 +208,16 @@ footer{color:var(--soft);font-size:14px}
  <h2>Guests</h2>
  <p class="lede">Your wish list for both weddings. For each wedding, rate how much you want them there and how likely they are to come, then change the RSVP to Yes as people confirm. "Not invited" means they're only at the other wedding.</p>
  <div id="gsum" class="sum"></div>
- <details open class="card" style="margin-bottom:20px"><summary style="cursor:pointer;list-style:none"><h3 style="display:inline">Who's on the list</h3> <span class="guess">(click to hide or show the charts)</span></summary><div class="bar" style="margin-top:10px"><div class="chips" id="dchips2"></div></div><p class="guess">Guests named on the list; plus ones are not counted here. Hover a slice for its number.</p><div id="gdash" class="pies"></div></details>
- <div class="bar"><div class="chips" id="gchips"></div><input type="search" id="gq" placeholder="Search guests" aria-label="Search guests"><button class="ghost" id="gcopy">Copy as CSV</button></div>
- <details class="more card" style="margin-bottom:14px"><summary>Add many guests at once</summary>
+ <details open class="card" style="margin-bottom:20px"><summary style="cursor:pointer;list-style:none"><h3 style="display:inline">Who's on the list</h3> <span class="guess">(click to hide or show the charts)</span></summary><div class="bar" style="margin-top:10px"><div class="chips" id="dchips2"></div></div><div class="bar"><div class="chips" id="dside"></div></div><p class="guess">Counts people, including +1s and the two of you. Hover a slice for its number.</p><div id="gdash" class="pies"></div></details>
+ <div class="bar"><button id="gadd">Add guest</button><input type="search" id="gq" placeholder="Search guests" aria-label="Search guests"><button class="ghost" id="gcopy">Copy as CSV</button><button class="ghost" id="greset">Clear filters</button><span class="gcount" id="gcount"></span></div>
+ <div class="gf" id="gf"></div>
+ <p class="guess" style="margin:0 0 8px">Tip: press Enter in a name to add the next guest. New guests appear at the top.</p>
+ <div id="gus"></div>
+ <div id="glist" class="list"></div>
+ <details class="more card" style="margin-top:14px"><summary>Add many guests at once</summary>
   <label for="bulk">Paste names, one per line</label><textarea id="bulk" placeholder="Tía Carmen&#10;Primo Andrés&#10;Sophie Turner"></textarea>
   <div class="row" style="margin-top:8px"><label>Side<select id="bside"><option value="her">María's</option><option value="partner">Alex's</option><option value="both">Both</option></select></label><label>Type<select id="btype"></select></label><label>Invite to<select id="bwhere"><option value="both">Both weddings</option><option value="co">Colombia only</option><option value="uk">UK only</option></select></label><button id="bgo" style="flex:0 0 auto;align-self:end">Add all</button></div>
  </details>
- <div id="glist" class="list"></div>
- <div class="bar" style="margin-top:14px"><button id="gadd">Add guest</button><span class="guess">Tip: press Enter in a name to add the next guest.</span></div>
 </div></section>
 
 <section id="v-vendors" class="band"><div class="in">
@@ -302,7 +320,7 @@ function toast(msg,fn){$('#tmsg').textContent=msg;undo=fn;$('#tundo').style.disp
 $('#tundo').onclick=()=>{if(undo)undo();undo=null;$('#toast').style.display='none'};
 function del(col,id){const old=S[col][id];delete S[col][id];const k=col+'/'+id;clearTimeout(timers[k]);pend.delete(k);
  if(db&&live)db.doc(k).delete().catch(e=>note('Could not delete: '+e.message));else lsSave();
- draw(col);summ();toast('Deleted',()=>{S[col][id]=old;write(col,id,old);draw(col);summ()})}
+ draw(col);summ();toast(col==='guests'?'Deleted '+(old.name||'guest'):'Deleted',()=>{S[col][id]=old;write(col,id,old);draw(col);summ()})}
 
 function field(c,val,onch,withLabel){
  const[k,l,t,o,cls]=c;let f;
@@ -315,16 +333,37 @@ function field(c,val,onch,withLabel){
 }
 function setv(f,v){if(f===document.activeElement)return;if(f.type==='checkbox')f.checked=!!v;else if(f.value!==String(v??''))f.value=v??''}
 
+const GF0={w:'all',side:'all',type:'all',imp:'all',can:'all',rsvp:'all',plus:'all',sort:'new'};let GF={...GF0};
+const GFO=[['w','Wedding',[['all','Both weddings'],['co','Invited to Colombia'],['uk','Invited to UK'],['both','Invited to both'],['none','Not invited yet']]],
+ ['side','Side',[['all','All sides'],['her','María\'s side'],['partner','Alex\'s side'],['both','Both sides']]],
+ ['type','Type',[['all','All types'],...GT.slice(1),['none','Type not set']]],
+ ['imp','How much we want them',[['all','Any'],['3','Must be there'],['2','Would love'],['1','Nice to have'],['none','Not rated']]],
+ ['can','Can they come?',[['all','Any'],['high','Very likely'],['mid','Maybe'],['low','Unlikely'],['none','Not rated']]],
+ ['rsvp','RSVP',[['all','Any'],['inv','Awaiting reply'],['yes','Yes'],['maybe','Maybe'],['no','No']]],
+ ['plus','Plus one',[['all','Any'],['yes','Bringing a +1'],['no','No +1']]],
+ ['sort','Sort by',[['new','Newest first'],['old','Oldest first'],['az','Name A to Z'],['imp','Most wanted first']]]];
+function gws(r){return GF.w==='co'||GF.w==='uk'?[GF.w]:['co','uk'].filter(e=>r[e])}
+function gpass(r){const w=GF.w;
+ if(w==='co'||w==='uk'){if(!r[w])return false}else if(w==='both'){if(!(r.co&&r.uk))return false}else if(w==='none'){if(r.co||r.uk)return false}
+ if(GF.side!=='all'&&r.side!==GF.side)return false;
+ if(GF.type!=='all'&&(r.type||'none')!==GF.type)return false;
+ const es=gws(r);
+ for(const[k,suf]of[['imp','Imp'],['can','Can']])if(GF[k]!=='all'&&!es.some(e=>(r[e+suf]||'none')===GF[k]))return false;
+ if(GF.rsvp!=='all'&&!es.some(e=>r[e]===GF.rsvp))return false;
+ if(GF.plus!=='all'&&!!r.plus!==(GF.plus==='yes'))return false;return true}
+const gimp=r=>Math.max(n(r.coImp),n(r.ukImp));
+const GSORT={new:(a,b)=>(b.ord||0)-(a.ord||0),old:(a,b)=>(a.ord||0)-(b.ord||0),az:(a,b)=>(a.name||'~').localeCompare(b.name||'~','es'),imp:(a,b)=>gimp(b)-gimp(a)||(a.name||'~').localeCompare(b.name||'~','es')};
+function gfilters(){const box=$('#gf');box.textContent='';for(const[k,l,o]of GFO){const lab=el('label','',l);const sl=document.createElement('select');for(const[v,t]of o){const op=document.createElement('option');op.value=v;op.textContent=t;sl.append(op)}sl.value=GF[k];sl.onchange=()=>{GF[k]=sl.value;draw('guests')};lab.append(sl);box.append(lab)}}
 function rows(col){const sp=L[col],f=F[col],qi=col==='tasks'?$('#tq'):col==='guests'?$('#gq'):null,q=qi?qi.value.trim().toLowerCase():'';
  return Object.entries(S[col]).filter(([id,r])=>{
-  if(f!=='all'){if(col==='guests'){if(f==='co'||f==='uk'){if(!r[f])return false}else if(f==='must'){if(r.coImp!=='3'&&r.ukImp!=='3')return false}else if(r.side!==f)return false}
-   else if(r[sp.chip]!==f&&!(r[sp.chip]==='both'&&f!=='both'))return false}
+  if(col==='guests'){if(id===openG)return true;if(!gpass(r))return false}
+  else if(f!=='all'){if(r[sp.chip]!==f&&!(r[sp.chip]==='both'&&f!=='both'))return false}
   if(col==='tasks'&&hide&&r.done)return false;
-  if(q&&!sp.q.some(k=>String(r[k]||'').toLowerCase().includes(q)))return false;return true}).sort((a,b)=>sp.sort(a[1],b[1]));}
+  if(q&&!sp.q.some(k=>String(r[k]||'').toLowerCase().includes(q)))return false;return true}).sort(col==='guests'?((a,b)=>(b[0]===openG&&!b[1].name)-(a[0]===openG&&!a[1].name)||GSORT[GF.sort](a[1],b[1])):(a,b)=>sp.sort(a[1],b[1]));}
 function mkItem(col,id){const sp=L[col],r=S[col][id],it=el('div','item');it.dataset.id=id;
  const ch=(k,v)=>save(col,id,{...S[col][id],[k]:v});
  if(col==='guests')it.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();add('guests',{side:S.guests[id].side,type:S.guests[id].type})}if(e.key==='Escape')closeG()});
- const top=el('div','row');if(col==='guests'){const dn=el('button','','Done');dn.style.flex='0 0 auto';dn.onclick=closeG;queueMicrotask(()=>top.append(dn))}for(const c of sp.main){const f=field(c,r[c[0]],ch,false);if(c[2]==='check'&&col!=='tasks'){const w=el('label','pl');w.append(f,c[1]);top.append(w)}else top.append(f)}it.append(top);
+ const top=el('div','row');if(col==='guests'){const dn=el('button','','Done');dn.style.flex='0 0 auto';dn.onclick=closeG;const dx=el('button','x','Delete');dx.style.flex='0 0 auto';dx.onclick=()=>{openG=null;del('guests',id)};queueMicrotask(()=>top.append(dn,dx))}for(const c of sp.main){const f=field(c,r[c[0]],ch,false);if(c[2]==='check'&&col!=='tasks'){const w=el('label','pl');w.append(f,c[1]);top.append(w)}else top.append(f)}it.append(top);
  if(sp.ev){const ev=el('div','ev');for(const[e,lab]of sp.ev){const p=el('div','evp '+e);p.dataset.ev=e;p.append(el('h4','',lab));
    for(const c of [[e+'Imp','How much we want them','sel',IMP],[e+'Can','Can they come?','sel',CAN],[e,'RSVP','sel',RS]])p.append(field(c,r[c[0]],ch,false));ev.append(p)}it.append(ev)}
  const d=el('details','more');d.append(el('summary','','details'));const mr=el('div','row');for(const c of sp.more)mr.append(field(c,r[c[0]],ch,true));
@@ -340,35 +379,46 @@ const IMPS={'3':'★★★','2':'★★','1':'★'},CANS={high:'very likely',mid
 const PAL=['#00917f','#d9682e','#4f6fc4','#c24f7f','#9a8a12'],GREY='#c9bfb1';
 function node(col,id){return col==='guests'&&openG!==id?mkLine(id):mkItem(col,id)}
 function closeG(){openG=null;draw('guests')}
-function mkLine(id){const r=S.guests[id],b=el('button','gline');b.type='button';b.dataset.id=id;
+function mkLine(id){const r=S.guests[id],b=el('div','gline');b.tabIndex=0;b.setAttribute('role','button');b.dataset.id=id;
  b.append(el('span','nm'+(r.name?'':' blank'),r.name||'No name yet'));
  const pin=(t,cls,dot)=>{const p=el('span','pn'+(cls?' '+cls:''));if(dot){const i=el('i');i.style.background=dot;p.append(i)}p.append(t);b.append(p)};
  const sd=SIDE.find(x=>x[0]===r.side);if(sd)pin(SH[sd[0]],'',PAL[SIDE.indexOf(sd)]);
  const ty=GT.find(x=>x[0]===r.type&&x[0]);if(ty)pin(ty[1]);
  for(const[e,l]of[['co','Colombia'],['uk','UK']]){if(!r[e])continue;pin([l,IMPS[r[e+'Imp']],CANS[r[e+'Can']],RSS[r[e]]].filter(Boolean).join(' · '),e)}
  if(r.plus)pin('+1');if(r.diet)pin(r.diet);
- b.append(el('span','ed','Edit'));b.onclick=()=>{openG=id;draw('guests');const it=document.querySelector('#glist [data-id="'+CSS.escape(id)+'"]');it?.querySelector('input[type=text]')?.focus()};return b}
-let dscope='all';
+ const gx=el('button','gx','Delete');gx.type='button';gx.setAttribute('aria-label','Delete '+(r.name||'this guest'));gx.onclick=e=>{e.stopPropagation();del('guests',id)};
+ b.append(el('span','ed','Edit'),gx);b.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===b){e.preventDefault();b.click()}};b.onclick=()=>{openG=id;draw('guests');const it=document.querySelector('#glist [data-id="'+CSS.escape(id)+'"]');it?.querySelector('input[type=text]')?.focus()};return b}
+let dscope='all',dsideS='all';
+function usBox(){const b=$('#gus');if(!b)return;b.textContent='';const u=el('div','us');u.setAttribute('aria-label','The couple');
+ u.append(el('span','spark','✨'),el('b','','María & '+(set.partner||'Alex')),el('span','pn','The couple'),el('span','pn co','Colombia · ★★★ · yes'),el('span','pn uk','UK · ★★★ · yes'),el('span','spark','✨'));
+ for(const[x,y,d]of[[8,20,0],[22,70,.6],[48,15,1.2],[63,75,.3],[80,25,.9],[93,65,1.5]]){const t=el('i','tw');t.style.left=x+'%';t.style.top=y+'%';t.style.animationDelay=d+'s';u.append(t)}b.append(u)}
 function donut(title,parts){const tot=parts.reduce((s,p)=>s+p[1],0),w=el('div','pie'),R=50,C=2*Math.PI*R;const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 120 120');svg.setAttribute('role','img');svg.setAttribute('aria-label',title+': '+parts.map(p=>p[0]+' '+p[1]).join(', '));
  const bg=document.createElementNS(NS,'circle');bg.setAttribute('cx',60);bg.setAttribute('cy',60);bg.setAttribute('r',R);bg.setAttribute('fill','none');bg.setAttribute('stroke','var(--zone)');bg.setAttribute('stroke-width',18);svg.append(bg);
  let off=0;const nz=parts.filter(p=>p[1]>0).length;for(const[l,v,c]of parts){if(!v)continue;const len=v/tot*C,gap=nz>1?2:0;const a=document.createElementNS(NS,'circle');a.setAttribute('cx',60);a.setAttribute('cy',60);a.setAttribute('r',R);a.setAttribute('fill','none');a.setAttribute('stroke',c);a.setAttribute('stroke-width',18);a.setAttribute('stroke-dasharray',Math.max(0,len-gap)+' '+(C-Math.max(0,len-gap)));a.setAttribute('stroke-dashoffset',-off);a.setAttribute('transform','rotate(-90 60 60)');const t=document.createElementNS(NS,'title');t.textContent=l+': '+v+' ('+Math.round(v/tot*100)+'%)';a.append(t);svg.append(a);off+=len}
  const tx=document.createElementNS(NS,'text');tx.setAttribute('x',60);tx.setAttribute('y',66);tx.setAttribute('text-anchor','middle');tx.setAttribute('font-size',22);tx.setAttribute('font-weight',700);tx.setAttribute('fill','var(--ink)');tx.textContent=tot;svg.append(tx);
  const ul=el('ul');const h=el('div');h.append(el('h4','',title),ul);for(const[l,v,c]of parts){const li=el('li');const sw=el('span','sw');sw.style.background=c;li.append(sw,l,el('b','',v+(tot?' · '+Math.round(v/tot*100)+'%':'')));ul.append(li)}
  w.append(svg,h);return w}
-function dash(){const box=$('#gdash');if(!box)return;box.textContent='';const G=Object.values(S.guests).filter(g=>dscope==='all'?(g.co||g.uk):g[dscope]);
- if(!G.length){box.append(el('div','empty','Add guests to see the charts.'));return}
+const US='#e0a526';
+function dash(){const box=$('#gdash');if(!box)return;box.textContent='';const G=Object.values(S.guests).filter(g=>(dscope==='all'?(g.co||g.uk):g[dscope])&&(dsideS==='all'||g.side===dsideS));
+ const us=dsideS==='all'?2:0;
+ if(!G.length&&!us){box.append(el('div','empty','No guests on this side yet.'));return}
+ const ppl=g=>1+(g.plus?1:0),sum=f=>G.filter(f).reduce((s,g)=>s+ppl(g),0),pls=G.reduce((s,g)=>s+(g.plus?1:0),0);
  const imp=g=>dscope==='all'?String(Math.max(n(g.coImp),n(g.ukImp))||''):g[dscope+'Imp']||'';
- const c=(f,v)=>G.filter(g=>f(g)===v).length;
+ const c=(f,v)=>sum(g=>f(g)===v);const usP=us?[['Us ✨',us,US]]:[];
  box.append(
-  donut('By side',SIDE.map((s,i)=>[SH[s[0]],c(g=>g.side,s[0]),PAL[i]])),
-  donut('How much we want them',[['Must be there',c(imp,'3'),PAL[0]],['Would love',c(imp,'2'),PAL[1]],['Nice to have',c(imp,'1'),PAL[2]],['Not rated',c(imp,''),GREY]]),
-  donut('By type',[...GT.slice(1).map((t,i)=>[t[1],c(g=>g.type,t[0]),PAL[i]]),['Not set',c(g=>g.type||'',''),GREY]]),
-  donut(dscope==='all'?'Invited to':'RSVP',dscope==='all'?[['Both weddings',G.filter(g=>g.co&&g.uk).length,PAL[0]],['Colombia only',G.filter(g=>g.co&&!g.uk).length,PAL[1]],['UK only',G.filter(g=>g.uk&&!g.co).length,PAL[2]]]:[['Yes',c(g=>g[dscope],'yes'),PAL[0]],['Awaiting reply',c(g=>g[dscope],'inv'),PAL[2]],['Maybe',c(g=>g[dscope],'maybe'),PAL[4]],['No',c(g=>g[dscope],'no'),PAL[3]]])
+  ...(dsideS!=='all'?[]:[donut('By side',[...usP,...SIDE.map((s,i)=>[SH[s[0]],c(g=>g.side,s[0]),PAL[i]])])]),
+  donut('How much we want them',[...usP,['Must be there',c(imp,'3'),PAL[0]],['Would love',c(imp,'2'),PAL[1]],['Nice to have',c(imp,'1'),PAL[2]],['Not rated',c(imp,''),GREY]]),
+  donut('By type',[...usP,...GT.slice(1).map((t,i)=>[t[0]==='plus'?'Plus ones':t[1],G.filter(g=>g.type===t[0]).length+(t[0]==='plus'?pls:0),PAL[i]]),['Not set',G.filter(g=>!g.type).length,GREY]]),
+  donut('Plus ones',[['Guests',G.length,PAL[0]],['Their +1s',pls,PAL[1]]]),
+  donut(dscope==='all'?'Invited to':'RSVP',dscope==='all'?[...usP,['Both weddings',sum(g=>g.co&&g.uk),PAL[0]],['Colombia only',sum(g=>g.co&&!g.uk),PAL[1]],['UK only',sum(g=>g.uk&&!g.co),PAL[2]]]:[...usP,['Yes',c(g=>g[dscope],'yes'),PAL[0]],['Awaiting reply',c(g=>g[dscope],'inv'),PAL[2]],['Maybe',c(g=>g[dscope],'maybe'),PAL[4]],['No',c(g=>g[dscope],'no'),PAL[3]]])
  )}
+function dside(){const b=$('#dside');b.textContent='';for(const[v,l]of[['all','Everyone'],['her','María\'s side'],['partner','Alex\'s side'],['both','Both sides']]){const x=el('button','',l);x.setAttribute('aria-pressed',dsideS===v);x.onclick=()=>{dsideS=v;dside();dash()};b.append(x)}}
+dside();
 function dchips(){const b=$('#dchips2');b.textContent='';for(const[v,l]of[['all','All guests'],['co','Colombia'],['uk','UK']]){const x=el('button','',l);x.setAttribute('aria-pressed',dscope===v);x.onclick=()=>{dscope=v;dchips();dash()};b.append(x)}}
 dchips();
 function emptyMsg(col){return Object.keys(S[col]).length?'Nothing matches this filter.':col==='guests'?'No guests yet. Add the first one, paste a list with "Add many guests at once", or send Claude your list.':'Nothing here yet.'}
 function draw(col){const box=$(L[col].box);if(!box)return;const list=rows(col);box.textContent='';
+ if(col==='guests'){$('#gcount').textContent='Showing '+list.length+' of '+Object.keys(S.guests).length+' guests'}
  if(!list.length){box.append(el('div','empty',emptyMsg(col)));return}
  if(col==='tasks'){for(const p of PH){const g=list.filter(([,r])=>(r.phase||'p1')===p[0]);if(!g.length)continue;const all=Object.values(S.tasks).filter(t=>t.phase===p[0]),dn=all.filter(t=>t.done).length;
    const h=el('div','group');h.append(el('h3','',p[1]),el('span','guess',p[2]?mlabel(p[2])+' to '+mlabel(p[3]):'Give these months once the UK date is set'));const m=el('div','meter');const i=el('i');i.style.width=(all.length?dn/all.length*100:0)+'%';m.append(i);h.append(m,el('span','pill',dn+' of '+all.length));
@@ -407,7 +457,7 @@ function summ(){
  const today=new Date(),cod=set.coDate?new Date(set.coDate+'T12:00'):new Date(2028,7,12,12),ukd=set.ukDate?new Date(set.ukDate+'T12:00'):null;
  const days=d=>Math.max(0,Math.ceil((d-today)/864e5));
  const T=Object.values(S.tasks),done=T.filter(t=>t.done).length;
- const G=Object.values(S.guests),cnt=k=>G.filter(g=>g[k]).reduce((s,g)=>s+1+(g.plus?1:0),0);
+ const G=Object.values(S.guests),cnt=k=>2+G.filter(g=>g[k]).reduce((s,g)=>s+1+(g.plus?1:0),0);
  $('#ttl').textContent='María and '+(set.partner||'Alex');
  const big=$('#big');big.textContent='';
  for(const[v,l]of[[days(cod).toLocaleString('en-GB'),'days to Colombia'+(set.coDate?'':', if 12 Aug')],[ukd?days(ukd).toLocaleString('en-GB'):'Not set',ukd?'days to the UK':'UK date'],[done+' of '+T.length,'tasks done'],[cnt('co')+' / '+cnt('uk'),'guests, Colombia / UK']]){const d=el('div');d.append(el('b','',v),l);big.append(d)}
@@ -435,11 +485,11 @@ function summ(){
  for(const[cat,p]of CATS){const tr=el('tr');tr.append(el('td','',cat),el('td','r',p+'%'),el('td','r',n(set.coBudget)?fm(n(set.coBudget)*p/100,'COP'):'–'),el('td','r',n(set.ukBudget)?fm(n(set.ukBudget)*p/100,'GBP'):'–'));tb.append(tr)}sp.append(th,tb);
  // guests
  const gs=$('#gsum');gs.textContent='';for(const[k,l]of[['co','Colombia'],['uk','UK']]){const Lg=G.filter(g=>g[k]),c=el('div','card');const tg=n(set[k==='co'?'coGuests':'ukGuests']);
-  const ex=Lg.reduce((s,g)=>s+(g[k]==='no'?0:(g[k]==='yes'?1:CW[g[k+'Can']||'']))*(1+(g.plus?1:0)),0);
-  c.append(el('h3','',l),el('div','num',String(cnt(k))),el('div','guess','on the list, incl. +1s'+(tg?' · aiming for '+tg:'')));
-  kv(c,'Likely to come, estimate',String(Math.round(ex)),tg&&ex>tg);kv(c,'Must be there',String(Lg.filter(g=>g[k+'Imp']==='3').length));
+  const ex=2+Lg.reduce((s,g)=>s+(g[k]==='no'?0:(g[k]==='yes'?1:CW[g[k+'Can']||'']))*(1+(g.plus?1:0)),0);
+  c.append(el('h3','',l),el('div','num',String(cnt(k))),el('div','guess','on the list, incl. +1s and you two ✨'+(tg?' · aiming for '+tg:'')));
+  kv(c,'Likely to come, estimate',String(Math.round(ex)),tg&&ex>tg);kv(c,'Must be there',String(2+Lg.filter(g=>g[k+'Imp']==='3').length));
   for(const[v,lab]of RS.slice(1)){const x=Lg.filter(g=>g[k]===v).reduce((s,g)=>s+1+(g.plus?1:0),0);kv(c,v==='inv'?'Awaiting reply':'Said '+lab.toLowerCase(),String(x))}gs.append(c)}
- dash();
+ dash();usBox();
  const vs=$('#vsum');vs.textContent='';for(const[k,l]of[['co','Colombia'],['uk','UK']]){const Lv=V.filter(v=>v.ceremony===k),c=el('div','card');const bk=Lv.filter(v=>v.status==='booked'||v.status==='paid').length;
   c.append(el('h3','',l),el('div','num',bk+' of '+Lv.length),el('div','guess','suppliers booked'));const m=el('div','meter');const i=el('i');i.style.width=(Lv.length?bk/Lv.length*100:0)+'%';m.append(i);c.append(m);vs.append(c)}
 }
@@ -453,7 +503,7 @@ function route(){const h=location.hash.slice(1);view=['start','timeline','budget
 addEventListener('hashchange',route);
 
 chips('tasks','#tchips',[['all','All'],...CER]);chips('budget','#bchips',[['all','All'],...CER.slice(0,2)]);chips('vendors','#vchips',[['all','All'],...CER.slice(0,2)]);chips('decisions','#dchips',[['all','All'],...CER]);
-chips('guests','#gchips',[['all','All'],['co','Colombia'],['uk','UK'],['must','Must be there'],['her','María\'s side'],['partner','Alex\'s side']]);
+gfilters();$('#greset').onclick=()=>{GF={...GF0};$('#gq').value='';gfilters();draw('guests')};
 
 function refresh(col){summ();if(col==='settings'){sform();return}if(VIEW[view]===col)patch(col)}
 function local(msg){if(live)return;db=null;lsLoad();note(msg);sform();summ();route()}
