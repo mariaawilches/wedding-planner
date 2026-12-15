@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two-country wedding planner</title>
-<meta name="claude:search" content="An interactive wedding planner for a couple holding two ceremonies in two countries. It has an overview with countdowns and what's next, a checklist grouped by planning phase, a budget in two currencies with a suggested split, a guest list where each guest gets priority, likelihood and RSVP for each wedding, a supplier tracker and open decisions. Cream background with soft teal and peach with fairy lights and sparkles, like a wedding planning binder or organiser app.">
+<meta name="claude:search" content="An interactive wedding planner for a couple holding two ceremonies in two countries. It has an overview with countdowns and what's next, a checklist grouped by planning phase, a budget in two currencies with a suggested split, a guest list where each guest gets priority, likelihood and RSVP for each wedding, a supplier tracker and open decisions. Cream background with soft teal and peach with fairy lights and sparkles, like a wedding planning binder or organiser app. A venues tab lists wedding venues, churches and planners on a simple map, where the couple can mark places to visit or cross them out and keep notes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="firebase-config.js" onerror="void 0"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
@@ -143,6 +143,34 @@ footer{color:var(--soft);font-size:14px}
 @keyframes tw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
 @media(max-width:700px){.top{padding-right:0}.fl{opacity:.3}.group .meter{width:100%}}
 @media(prefers-reduced-motion:no-preference){nav a,button{transition:background .15s}}
+.pl-tabs,.pl-fil{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pl-tabs button[aria-pressed=false]{background:var(--zone);color:var(--ink);border:1px solid var(--line)}
+.pl-fil button{background:var(--zone);color:var(--ink);border:1px solid var(--line);font-weight:600;padding:8px 14px}
+.pl-fil button[aria-pressed=true]{background:var(--gold);color:#3a2a1c;border-color:var(--gold)}
+.pl-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+@media(max-width:860px){.pl-wrap{grid-template-columns:minmax(0,1fr)}}
+.pl-map{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;position:sticky;top:60px}
+@media(max-width:860px){.pl-map{position:static}}
+#plmap{width:100%;height:auto;display:block}
+#plmap .pp{cursor:pointer}#plmap .pp.sel circle{stroke:#2b2621;stroke-width:3}#plmap .pp.no{opacity:.3}
+.pl-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;padding:4px 6px}
+.pl-leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.pl-list{display:grid;gap:12px}
+.plc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;scroll-margin-top:80px}
+.plc.sel{box-shadow:0 0 0 3px var(--gold)}
+.plc.no{opacity:.55}.plc.no h3{text-decoration:line-through}
+.plc.visit{border-color:var(--mag);background:#f3faf8}
+.pl-h{display:flex;gap:10px;align-items:baseline}
+.pl-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.pl-meta{font-size:14px;color:var(--soft);margin:2px 0 6px}
+.plc p{margin:.3em 0}
+.pl-links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;margin:6px 0}
+.pl-links a{color:var(--mag)}
+.pl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pl-acts button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;padding:6px 14px}
+.pl-acts .bv[aria-pressed=true]{background:var(--mag);color:var(--on);border-color:var(--mag)}
+.pl-acts .bn[aria-pressed=true]{background:#efe6da;border-color:#cbb9a3}
+.plc textarea{margin-top:8px;min-height:60px;resize:vertical}
 </style>
 </head>
 <body>
@@ -158,7 +186,7 @@ footer{color:var(--soft);font-size:14px}
 </div>
 </header>
 <nav id="nav">
- <a href="#start">Overview</a><a href="#timeline">Checklist</a><a href="#budget">Budget</a><a href="#guests">Guests</a><a href="#vendors">Suppliers</a><a href="#decisions">Decisions</a>
+ <a href="#start">Overview</a><a href="#timeline">Checklist</a><a href="#budget">Budget</a><a href="#guests">Guests</a><a href="#vendors">Suppliers</a><a href="#places">Venues</a><a href="#decisions">Decisions</a>
 </nav>
 
 <main>
@@ -238,6 +266,22 @@ footer{color:var(--soft);font-size:14px}
  <div id="vlist" class="list"></div>
 </div></section>
 
+<section id="v-places" class="band"><div class="in">
+ <h2>Venues, churches and planners</h2>
+ <p class="lede">A first shortlist for the Colombian wedding. Mark each place <b>Want to visit</b> or <b>Not for us</b> and add notes; Alex sees the same list. Tap a pin or a card to match them up. Contact the parish before a venue, because the church fixes the date.</p>
+ <div class="pl-tabs" role="group" aria-label="Region"><button id="pl-ctg" aria-pressed="true">Cartagena and islands</button><button id="pl-cof" aria-pressed="false">Coffee Region</button><button id="pl-zoom" aria-pressed="false">Zoom map to old town</button></div>
+ <div class="pl-fil" role="group" aria-label="Show"><button data-f="all" aria-pressed="true">All</button><button data-f="visit" aria-pressed="false">Want to visit</button><button data-f="open" aria-pressed="false">Not decided</button><button data-f="no" aria-pressed="false">Crossed out</button><button data-f="p" aria-pressed="false">Planners only</button></div>
+ <p class="guess" id="pl-count"></p>
+ <div class="pl-wrap">
+  <div class="pl-map"><svg id="plmap" role="img" aria-label="Map of venues"></svg>
+   <div class="pl-leg"><span><i style="background:#336f69"></i>Venue</span><span><i style="background:#e58b5c"></i>Church</span><span><i style="background:#9aa5a6"></i>Town or airport</span></div>
+   <p class="guess" style="margin:4px 6px;font-size:13px">Simplified map, positions approximate. Each card has a Google Maps link.</p>
+  </div>
+  <div class="pl-list" id="pl-list"></div>
+ </div>
+ <p class="guess" style="margin-top:16px">Capacities and contacts come from venue sites and listings checked in December 2026. Prices are rarely published, so ask each for a 2028 quote. <b>Planners (P cards at the end of each list):</b> their private houses, island homes and family haciendas are rarely online, so ask: "Which private houses or fincas can you get us that aren't listed, for about N guests, in August 2028?"</p>
+</div></section>
+
 <section id="v-decisions" class="band"><div class="in">
  <h2>Decisions</h2>
  <p class="lede">The open questions that block other steps, with the month to settle them by.</p>
@@ -301,7 +345,7 @@ const L={
   blank:()=>({status:'open',q:'',ceremony:'both',by:'',answer:'',notes:''}),sort:(a,b)=>((b.status||'')>(a.status||'')?1:(b.status||'')<(a.status||'')?-1:0)||(a.by||'9999').localeCompare(b.by||'9999'),chip:'ceremony',q:[],box:'#dlist'}
 };
 const VIEW={timeline:'tasks',budget:'budget',guests:'guests',vendors:'vendors',decisions:'decisions'};
-const S={tasks:{},budget:{},guests:{},vendors:{},decisions:{}};
+const S={tasks:{},budget:{},guests:{},vendors:{},decisions:{},places:{}};
 let set={},db=null,live=false,view='start',hide=false;
 const F={tasks:'all',budget:'all',guests:'all',vendors:'all',decisions:'all'};
 const LS='wedding-planner-v1',timers={},pend=new Set();
@@ -453,7 +497,7 @@ dside();
 function dchips(){const b=$('#dchips2');b.textContent='';for(const[v,l]of[['all','All guests'],['co','Colombia'],['uk','UK']]){const x=el('button','',l);x.setAttribute('aria-pressed',dscope===v);x.onclick=()=>{dscope=v;dchips();dash()};b.append(x)}}
 dchips();
 function emptyMsg(col){return Object.keys(S[col]).length?'Nothing matches this filter.':col==='guests'?'No guests yet. Add the first one, paste a list with "Add many guests at once", or send Claude your list.':'Nothing here yet.'}
-function draw(col){const box=$(L[col].box);if(!box)return;const list=rows(col);box.textContent='';
+function draw(col){if(!L[col])return;const box=$(L[col].box);if(!box)return;const list=rows(col);box.textContent='';
  if(col==='guests'){$('#gcount').textContent='Showing '+list.length+' of '+Object.keys(S.guests).length+' guests'}
  if(!list.length){box.append(el('div','empty',emptyMsg(col)));return}
  if(col==='tasks'){for(const p of PH){const g=list.filter(([,r])=>(r.phase||'p1')===p[0]);if(!g.length)continue;const all=Object.values(S.tasks).filter(t=>t.phase===p[0]),dn=all.filter(t=>t.done).length;
@@ -531,18 +575,19 @@ function summ(){
   c.append(el('h3','',l),el('div','num',bk+' of '+Lv.length),el('div','guess','suppliers booked'));const m=el('div','meter');const i=el('i');i.style.width=(Lv.length?bk/Lv.length*100:0)+'%';m.append(i);c.append(m);vs.append(c)}
 }
 
-function route(){const h=location.hash.slice(1);view=['start','timeline','budget','guests','vendors','decisions'].includes(h)?h:'start';
+function route(){const h=location.hash.slice(1);view=['start','timeline','budget','guests','vendors','places','decisions'].includes(h)?h:'start';
  for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+view);
  for(const a of document.querySelectorAll('nav a'))if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  $('#tlwrap').style.display=view==='start'?'':'none';
  if(VIEW[view])draw(VIEW[view]);
+ if(view==='places')plDraw();
  const hh=$('header').offsetHeight;if(scrollY>hh)scrollTo(0,hh)}
 addEventListener('hashchange',route);
 
 chips('tasks','#tchips',[['all','All'],...CER]);chips('budget','#bchips',[['all','All'],...CER.slice(0,2)]);chips('vendors','#vchips',[['all','All'],...CER.slice(0,2)]);chips('decisions','#dchips',[['all','All'],...CER]);
 gfilters();$('#greset').onclick=()=>{GF={...GF0};$('#gq').value='';gfilters();draw('guests')};
 
-function refresh(col){summ();if(col==='settings'){sform();return}if(VIEW[view]===col)patch(col)}
+function refresh(col){summ();if(col==='places'){plPatch();return}if(col==='settings'){sform();return}if(VIEW[view]===col)patch(col)}
 function local(msg){if(live)return;db=null;lsLoad();note(msg);sform();summ();route()}
 function connect(d,to){
  db=d;
@@ -566,6 +611,93 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=
  for(const col of Object.keys(S)){const m=d[col]||{};for(const id in m){if(!/^[\w-]{1,60}$/.test(id))continue;S[col][id]=m[id];write(col,id,m[id]);c++}}
  if(d.settings&&typeof d.settings==='object'){set={...set,...d.settings};write('settings','main',set);sform()}
  for(const col of Object.keys(S))draw(col);summ();toast('Imported '+c+' items.')}catch(err){toast('That file could not be read.')}e.target.value=''};
+const PLV={ctg:[
+{id:"santaclara",n:"Sofitel Legend Santa Clara",k:"v",t:"Hotel in a 17th-century convent, walled city",cap:"Up to about 180",o:"Cloister gardens, colonial hall, the Gran Salón in the old convent chapel, sea-view terraces. Luxury rooms for close family.",w:"https://sofitel.accor.com/en/hotels/1871/weddings.html",c:"+57 605 650 4700 · wedding form on site",la:10.4268,lo:-75.5480},
+{id:"santateresa",n:"Charleston Santa Teresa",k:"v",t:"Hotel in a restored convent, walled city",cap:"Up to about 150",o:"Courtyards, rooftop pool terrace with sea views, ceremony spots overlooking the walls.",w:"https://two.travel/your-wedding-at-santa-teresa/",c:"Via hotel website or two.travel planners",la:10.4228,lo:-75.5517},
+{id:"fourseasons",n:"Four Seasons Cartagena",k:"v",t:"Hotel in Getsemaní, opened 2024",cap:"Two ballrooms (ask for numbers)",o:"Ballrooms in the 1920s Club Cartagena building, one a former theatre. Next door is the 18th-century Tercera Orden church. Fireworks, welcome dinner, yacht and brunch add-ons.",w:"https://www.fourseasons.com/cartagena/weddings/",c:"+57 605 654 6700 · contact form on site",la:10.4214,lo:-75.5466},
+{id:"sanagustin",n:"Hotel Casa San Agustín",k:"v",t:"Boutique hotel, walled city",cap:"Small weddings (ask)",o:"Three colonial houses joined around a pool and gardens, with in-house catering. Intimate and very pretty.",w:"https://www.hotelcasasanagustin.com/",c:"Via website · Calle de la Universidad 36-44",la:10.4253,lo:-75.5488},
+{id:"casa1537",n:"Casa 1537",k:"v",t:"Colonial mansion, walled city",cap:"Ask (mid-size)",o:"Rooftop terrace, courtyards, ballroom, gardens and pools. Hired whole, so it feels like your own house.",w:"https://two.travel/casa-1537-cartagena/",c:"two.travel wedding team (contact form)",la:10.4240,lo:-75.5512},
+{id:"casabotero",n:"Casa Botero",k:"v",t:"Five-bedroom luxury villa, walled city",cap:"Small to mid-size",o:"Garden courtyard, rooftop and pool, with original Botero artworks. Family can sleep there.",w:"https://two.travel/your-wedding-at-casa-botero/",c:"two.travel wedding team (contact form)",la:10.4247,lo:-75.5497},
+{id:"baluartesf",n:"Baluarte San Francisco Javier",k:"v",t:"Open-air bastion on the city walls",cap:"Large with tents (ask)",o:"Sunset over the sea from the old walls, own catering and bar. A very Cartagena photo.",w:"https://two.travel/your-wedding-at-baluarte/",c:"two.travel wedding team (contact form)",la:10.4239,lo:-75.5532},
+{id:"baluartesi",n:"Baluarte San Ignacio",k:"v",t:"Open-air bastion on the city walls",cap:"Ask",o:"Walls terrace with sea and old-town views, near the clock tower side of the city.",w:"https://two.travel/baluarte-san-ignacio-wedding-venue-cartagena/",c:"two.travel wedding team (contact form)",la:10.4213,lo:-75.5500},
+{id:"pastelillo",n:"Fuerte San Sebastián del Pastelillo",k:"v",t:"Old fort and restaurant on the bay, Manga",cap:"Up to about 170 on the pier",o:"Pier over the bay, cannon terrace for about 100, and a big tree area. Boats can dock, handy for an island day.",w:"https://www.restaurantefuertedelpastelillo.com",c:"+57 321 727 9856 · Instagram @restfuertepastelillo",la:10.4152,lo:-75.5395},
+{id:"atolon",n:"Atolón Beach Club",k:"v",t:"Beach club on Tierra Bomba island",cap:"Ask",o:"White-sand beach a few minutes by boat from the city. Ideal for a welcome or day-after beach party.",w:"https://two.travel/atolon-wedding-venue-cartagena/",c:"two.travel wedding team (contact form)",la:10.3965,lo:-75.5700},
+{id:"sofbaru",n:"Sofitel Barú Calablanca",k:"v",t:"Beach resort on Barú, about 40 min by road",cap:"Up to about 270 (ballroom)",o:"Beach ceremony, rooftop pergola, wedding team, and rooms for guests on site.",w:"https://sofitel.accor.com/en/hotels/B0P5/weddings.html",c:"Wedding form on Sofitel site",la:10.2290,lo:-75.6020},
+{id:"lasislas",n:"Hotel Las Islas, Barú",k:"v",t:"Eco-luxury beach hotel on Barú",cap:"Small to mid-size (ask)",o:"Treehouse-style bungalows, private beach and a lot of romance. Better for a smaller group or a farewell lunch.",w:"https://theromantictourist.com/properties/hotel-las-islas-baru-cartagena-de-indias",c:"Via hotel website",la:10.1880,lo:-75.6570},
+{id:"stacatalina",n:"Catedral de Santa Catalina",k:"c",t:"Cathedral, Plaza de Bolívar",cap:"Large",o:"Grand 16th–17th-century cathedral, one of the most requested. Short walk to most walled-city venues.",w:"https://two.travel/your-wedding-at-catedral-santa-catalina-de-alejandria/",c:"Parish office (Archdiocese of Cartagena)",la:10.4245,lo:-75.5508},
+{id:"sanpedro",n:"Santuario de San Pedro Claver",k:"c",t:"Church and cloister, walled city",cap:"Large",o:"Stone church by the bay with a beautiful cloister for photos.",w:"https://www.google.com/maps/search/?api=1&query=Santuario+San+Pedro+Claver+Cartagena",c:"Parish office",la:10.4219,lo:-75.5509},
+{id:"toribio",n:"Iglesia de Santo Toribio",k:"c",t:"Church, walled city",cap:"Smaller",o:"Golden colonial interior and air-conditioning, good for a smaller wedding.",w:"https://two.travel/your-wedding-at-iglesia-santo-toribio/",c:"Parish office",la:10.4257,lo:-75.5495},
+{id:"tercera",n:"Iglesia de la Tercera Orden",k:"c",t:"18th-century church, Getsemaní",cap:"Medium",o:"Next door to the Four Seasons, so church and party are steps apart.",w:"https://www.google.com/maps/search/?api=1&query=Iglesia+de+la+Tercera+Orden+Cartagena",c:"Parish office",la:10.4209,lo:-75.5472},
+{id:"p-twotravel",n:"Two Lovers by Two Travel",k:"p",t:"Planner and concierge, Cartagena and Medellín",cap:"Planning from about USD 2,000",o:"Gets you into colonial villas (Casa 1537, Casa Botero, Villa Estrella), rooftops and private island set-ups like Eteka Beach. Also arranges guest hotels, boats and tours.",w:"https://two.travel/cartagena-wedding-planners",c:"Form at two.travel/contact-two-lovers · Instagram @twotravelconcierge"},
+{id:"p-cdreams",n:"Cartagena Dreams",k:"p",t:"Private villa, yacht and wedding concierge",cap:"Villas about USD 250–6,500 a night",o:"Rents private walled-city houses (for 5 to 30+ people) for weddings and family stays, plus private island villas and yachts. Good for a family house or a rehearsal dinner.",w:"https://cartagenadreams.com/explore-cartagena/weddings/cartagena-luxury-wedding-venue-private-villa-2026-your-dream-destination/",c:"+57 301 706 4163 · cartagenadreams.com/contact · Instagram @cartagenadreams"},
+{id:"p-magica",n:"Cartagena Mágica",k:"p",t:"Planner and florist, Cartagena",cap:"Ask",o:"Planned a San Pedro Claver church wedding with the party at Casa de Don Andrés de Madariaga y Morales, a private colonial house you can't book like a hotel.",w:"https://bodascartagenamagica.com/",c:"Via website",ref:"https://junebugweddings.com/wedding-blog/magical-casa-de-don-andres-de-madariaga-y-morales-wedding/"},
+{id:"p-taron",n:"Tatiana Tarón Eventos",k:"p",t:"High-end planner, Cartagena",cap:"Ask (luxury level)",o:"One of the best-known Cartagena planners. Featured for a Santa Catalina cathedral wedding with the party at Santa Clara and a welcome party on the Baluarte.",w:"https://www.insideweddings.com/weddings/destination-wedding-cartagena-de-indias-colombia/55806",c:"Search Instagram for Tatiana Tarón Eventos"},
+{id:"p-allreps",n:"AllReps",k:"p",t:"Travel company (DMC) for private houses",cap:"Ask",o:"Not a wedding planner, but rents private houses on the Rosario Islands and Tierra Bomba (with boats), colonial houses in the walled city, and yachts. Useful for an island party or housing family.",w:"https://allreps.com",c:"Via website"},
+{id:"p-yepes",n:"Experience Planners by Andrea Yepes",k:"p",t:"Destination planner, Cartagena",cap:"From about USD 4,000",o:"Says they offer private islands, beachfront celebrations and historic venues, with 15 years in business.",w:"https://wezoree.com/vendors/cartagena/planners/",c:"Via Wezoree listing"},
+{id:"p-casamar",n:"Casamar Weddings",k:"p",t:"Destination planner, Cartagena",cap:"Ask",o:"Over 15 years planning Cartagena destination weddings, well reviewed.",w:"https://wezoree.com/vendors/profile/38876-planners-casamar-weddings/",c:"Via Wezoree listing"}
+],cof:[
+{id:"hsanjose",n:"Hacienda Hotel San José",k:"v",t:"1888 colonial hacienda, Pereira (Cerritos)",cap:"Ask (garden events)",o:"Classic coffee-country house with verandas, gardens and a bamboo forest. Rooms for close family.",w:"https://haciendahotelsanjose.com",c:"Via website",la:4.8360,lo:-75.7700},
+{id:"sazagua",n:"Sazagua Hotel",k:"v",t:"Boutique hotel and spa, Pereira (Cerritos)",cap:"Up to about 90",o:"Ten suites, gardens, a big open kiosk for dinner and dancing, known for its food.",w:"https://www.cvent.com/venues/pereira/hotel/sazagua-hotel/venue-fceb55fd-9aa3-45f4-b1c9-8781839b168f",c:"Km 8 vía Cerritos, Entrada 4 · contact via listing",la:4.8410,lo:-75.8000},
+{id:"bambusa",n:"Hacienda Bambusa",k:"v",t:"Small luxury hacienda, near Armenia",cap:"Small (about 10 rooms)",o:"Cacao and plantain farm with a lovely house, pool and Michelin Guide listing. For an intimate wedding or a family-only dinner.",w:"https://guide.michelin.com/mx/es/hotels-stays/armenia_1/hacienda-bambusa-13677",c:"Via its booking page",la:4.4800,lo:-75.7450},
+{id:"combia",n:"Hotel Hacienda Combia",k:"v",t:"Colonial-style hotel among coffee, Calarcá",cap:"Up to 250 (130 seated)",o:"33 rooms, four event rooms, coffee experience centre and valley views. Good if you need size.",w:"https://cvent.com/venues/armenia/hotel/hotel-hacienda-combia/venue-5b08db84-d134-43bb-ae05-c3d123870cb5",c:"Km 4 vereda La Bella, Calarcá · contact via listing",la:4.5400,lo:-75.6600},
+{id:"venecia",n:"Hacienda Venecia",k:"v",t:"Working coffee farm, Manizales",cap:"Ask",o:"Historic main house and coffee lodge, pool, coffee and cacao workshops, hikes, horses. Very authentic.",w:"https://www.haciendavenecia.com",c:"DMC@haciendavenecia.com",la:4.9950,lo:-75.5550},
+{id:"recinto",n:"Recinto del Pensamiento",k:"v",t:"Gardens and orchid reserve, Manizales",cap:"Up to about 1,100",o:"Forest gardens, orchid house and butterfly garden, with the Estelar hotel on site.",w:"https://colombia.travel/en/meetings/coffee-cultural-landscape",c:"estelarrecintodelpensamiento.com",la:5.0440,lo:-75.4430},
+{id:"saman",n:"Bosques del Samán",k:"v",t:"Nature resort, Alcalá",cap:"Ask",o:"Cabins and gardens between Pereira and Cartago, with zip lines and activities for guests.",w:"https://bosquesdelsaman.com",c:"Via website",la:4.6760,lo:-75.7850},
+{id:"heliconias",n:"Decameron Las Heliconias",k:"v",t:"Resort, Quimbaya",cap:"About 160 (95 rooms)",o:"All-inclusive style, so it can house many guests in one place. Less charming, very practical.",w:"https://app.bridebook.com/co-en/search/wedding-venues/salento--co",c:"Via Decameron website",la:4.6400,lo:-75.8000},
+{id:"camelias",n:"Camelias Country Hotel",k:"v",t:"Country hotel, Montenegro",cap:"Up to 1,000 · 202 rooms",o:"Big enough to put most guests under one roof, near Parque del Café.",w:"https://camelias.com.co",c:"Via website",la:4.5600,lo:-75.7700},
+{id:"sanvicente",n:"Termales San Vicente",k:"v",t:"Hot springs reserve, Santa Rosa de Cabal",cap:"Ask",o:"Cloud-forest hot springs with cabins. Better for a welcome or recovery day than the main party.",w:"https://app.bridebook.com/co-en/search/wedding-venues/salento--co",c:"Via website",la:4.8400,lo:-75.5600},
+{id:"salento",n:"Iglesia de Salento",k:"c",t:"Town church on the main square",cap:"Medium",o:"Colourful village square at the gateway to Cocora Valley.",w:"https://www.google.com/maps/search/?api=1&query=Iglesia+Nuestra+Se%C3%B1ora+del+Carmen+Salento",c:"Parish office",la:4.6375,lo:-75.5707},
+{id:"filandia",n:"Iglesia de Filandia",k:"c",t:"Town church on the main square",cap:"Medium",o:"Pretty coffee town with a viewpoint, less touristy than Salento.",w:"https://www.google.com/maps/search/?api=1&query=Iglesia+Inmaculada+Concepci%C3%B3n+Filandia",c:"Parish office",la:4.6745,lo:-75.6583},
+{id:"manizalescat",n:"Catedral de Manizales",k:"c",t:"Cathedral, city centre",cap:"Large",o:"Tall Gothic-style cathedral with a viewing tower.",w:"https://www.google.com/maps/search/?api=1&query=Catedral+Bas%C3%ADlica+de+Manizales",c:"Parish office",la:5.0683,lo:-75.5174},
+{id:"pereiracat",n:"Catedral de Pereira",k:"c",t:"Cathedral, Plaza de Bolívar",cap:"Large",o:"Wooden-vaulted cathedral close to the Cerritos haciendas.",w:"https://www.google.com/maps/search/?api=1&query=Catedral+Nuestra+Se%C3%B1ora+de+la+Pobreza+Pereira",c:"Parish office",la:4.8136,lo:-75.6946},
+{id:"p-novios",n:"ColombiaNovios",k:"p",t:"Destination planner based in Pereira",cap:"Quote after a call",o:"Coffee Region specialist (Pereira, Armenia and around), working with private fincas and rural venues, and used to guests from Europe and the US. Has a budget calculator on the site.",w:"https://colombianovios.com/es-preguntas-frecuentes-bodas-eje-cafetero/",c:"WhatsApp +57 319 390 2275 · colombianovios@gmail.com"},
+{id:"p-olivares",n:"Olivares Event Planner",k:"p",t:"Planner covering Manizales coffee farms (and Cartagena)",cap:"Quote per project",o:"Plans weddings on coffee fincas around Manizales, with full, partial or on-the-day planning. Also works in Cartagena if you change your mind.",w:"https://www.olivares.com.co/wedding-planner-manizales/",c:"WhatsApp +57 316 664 6569"},
+{id:"p-gmic",n:"Get Married in Colombia",k:"p",t:"Planner run from Miami (Paola Núñez)",cap:"Full from USD 4,200 · partial from 2,800",o:"Covers both Cartagena and the Coffee Region, with English-speaking planning for couples abroad, and Catholic weddings.",w:"https://www.weddingwire.com/biz/get-married-in-colombia/062fa0165f7887bf.html",c:"+1 843 718 6632 · message via WeddingWire"}
+]};
+const PLR={ctg:[["Airport",10.4424,-75.5130],["Bocagrande",10.4000,-75.5530],["Barú",10.2400,-75.5900],["Tierra Bomba",10.3700,-75.5800]],cof:[["Pereira airport",4.8127,-75.7395],["Armenia airport",4.4528,-75.7664],["Manizales",5.0700,-75.5100],["Salento",4.6375,-75.5707],["Pereira",4.8140,-75.6950],["Armenia",4.5340,-75.6810]]};
+// Venues tab: shortlist with map, choices and notes saved in the 'places' collection
+const PL={region:'ctg',filter:'all',sel:null};
+const plEsc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plGet=id=>{const r=S.places[id]||{};return{s:typeof r.s==='string'?r.s:'',note:typeof r.note==='string'?r.note:''}};
+const plShow=v=>{const s=plGet(v.id).s;if(PL.filter==='p')return v.k==='p';return PL.filter==='all'||(PL.filter==='open'?!s:s===PL.filter)};
+const plCol=v=>v.k==='c'?'#e58b5c':v.k==='p'?'#b9a88f':'#336f69';
+function plMap(){const svg=$('#plmap');if(!svg||view!=='places')return;
+ const all=PLV[PL.region],z=PL.region==='ctg'&&PL.zoom,vs=all.filter(v=>v.la&&(!z||v.la>10.415)),ref=z?[['Getsemaní',10.4205,-75.5455],['Bocagrande side',10.4150,-75.5530]]:PLR[PL.region],pts=vs.map(v=>[v.la,v.lo]).concat(ref.map(r=>[r[1],r[2]]));
+ const W=svg.clientWidth||400,H=Math.round(W*1.15),pad=26,las=pts.map(p=>p[0]),los=pts.map(p=>p[1]);
+ const a0=Math.min(...las),a1=Math.max(...las),o0=Math.min(...los),o1=Math.max(...los),k=Math.cos((a0+a1)/2*Math.PI/180);
+ const sc=Math.min((W-2*pad)/((o1-o0)*k||1),(H-2*pad)/((a1-a0)||1)),cx=(W-(o1-o0)*k*sc)/2,cy=(H-(a1-a0)*sc)/2;
+ const P=(la,lo)=>[cx+(lo-o0)*k*sc,cy+(a1-la)*sc];
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+ let h=`<rect width="${W}" height="${H}" rx="12" fill="${PL.region==='ctg'?'#e6f3f0':'#eef5e6'}"/>`;
+ h+=ref.map(r=>{const[x,y]=P(r[1],r[2]);return`<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="#9aa5a6"/><text x="${x+8}" y="${y+4}" font-size="12" fill="#62564b">${plEsc(r[0])}</text>`}).join('');
+ h+=vs.map(v=>{const i=all.indexOf(v),[x,y]=P(v.la,v.lo),s=plGet(v.id).s;return`<g class="pp${PL.sel===v.id?' sel':''}${s==='no'?' no':''}" data-pid="${v.id}" tabindex="0" role="button" aria-label="${plEsc(v.n)}"><circle cx="${x}" cy="${y}" r="11" fill="${plCol(v)}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${i+1}</text></g>`}).join('');
+ svg.innerHTML=h}
+function plCard(v,i){const s=plGet(v.id),p=v.k==='p';return`<article class="plc${s.s?' '+s.s:''}${PL.sel===v.id?' sel':''}" id="pl-${v.id}" data-pid="${v.id}"${plShow(v)?'':' hidden'}>
+<div class="pl-h"><span class="pl-n" style="background:${plCol(v)}">${p?'P':i+1}</span><h3>${plEsc(v.n)}</h3></div>
+<p class="pl-meta">${plEsc(v.t)} · ${v.k==='c'?'Church':p?'Planner · '+plEsc(v.cap):'Guests: '+plEsc(v.cap)}</p>
+<p>${plEsc(v.o)}</p>
+<div class="pl-links"><a href="${v.w}" target="_blank" rel="noopener">Website or listing</a>${p?(v.ref?`<a href="${v.ref}" target="_blank" rel="noopener">See a wedding they did</a>`:''):`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.n+' '+(PL.region==='ctg'?'Cartagena':'Colombia'))}" target="_blank" rel="noopener">Open in Google Maps</a>`}</div>
+<p class="pl-meta">Contact: ${plEsc(v.c)}</p>
+<div class="pl-acts"><button class="bv" data-act="visit" aria-pressed="${s.s==='visit'}">${p?'Want to contact':'Want to visit'}</button><button class="bn" data-act="no" aria-pressed="${s.s==='no'}">Not for us</button></div>
+<textarea data-pnote="${v.id}" placeholder="${p?'Notes: replied?, fee, private places they offered…':'Notes: price quoted, dates free, what we liked…'}" aria-label="Notes for ${plEsc(v.n)}">${plEsc(s.note)}</textarea></article>`}
+function plCount(){const all=PLV[PL.region];const c=k=>all.filter(v=>plGet(v.id).s===k).length;$('#pl-count').textContent=`${all.length} places · ${c('visit')} to visit or contact · ${c('no')} crossed out`}
+function plDraw(){if(view!=='places')return;$('#pl-list').innerHTML=PLV[PL.region].map(plCard).join('');plCount();plMap()}
+function plPatch(){if(view!=='places')return;for(const v of PLV[PL.region]){const e=document.getElementById('pl-'+v.id);if(!e)continue;const s=plGet(v.id);
+ e.className='plc'+(s.s?' '+s.s:'')+(PL.sel===v.id?' sel':'');e.hidden=!plShow(v);
+ e.querySelector('[data-act=visit]').setAttribute('aria-pressed',s.s==='visit');e.querySelector('[data-act=no]').setAttribute('aria-pressed',s.s==='no');
+ const ta=e.querySelector('textarea');if(ta!==document.activeElement&&ta.value!==s.note)ta.value=s.note}plCount();plMap()}
+function plSave(id,o){S.places[id]=o;write('places',id,o)}
+$('#pl-list').addEventListener('click',e=>{const c=e.target.closest('.plc');if(!c)return;const id=c.dataset.pid,b=e.target.closest('button[data-act]');
+ if(b){const s=plGet(id);s.s=s.s===b.dataset.act?'':b.dataset.act;plSave(id,s);plPatch();return}
+ if(e.target.closest('a,textarea'))return;PL.sel=id;plPatch()});
+$('#pl-list').addEventListener('input',e=>{const id=e.target.dataset.pnote;if(!id)return;plSave(id,{...plGet(id),note:e.target.value})});
+function plPick(id){PL.sel=id;PL.filter=PL.filter==='p'?'all':PL.filter;plDraw();const e=document.getElementById('pl-'+id);if(e){e.hidden=false;e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}}
+$('#plmap').addEventListener('click',e=>{const g=e.target.closest('.pp');if(g)plPick(g.dataset.pid)});
+$('#plmap').addEventListener('keydown',e=>{const g=e.target.closest('.pp');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();plPick(g.dataset.pid)}});
+for(const[b,r]of[['#pl-ctg','ctg'],['#pl-cof','cof']])$(b).addEventListener('click',()=>{PL.region=r;PL.sel=null;$('#pl-zoom').hidden=r!=='ctg';$('#pl-ctg').setAttribute('aria-pressed',r==='ctg');$('#pl-cof').setAttribute('aria-pressed',r==='cof');plDraw()});
+for(const b of document.querySelectorAll('.pl-fil button'))b.addEventListener('click',()=>{PL.filter=b.dataset.f;for(const x of document.querySelectorAll('.pl-fil button'))x.setAttribute('aria-pressed',x===b);plDraw()});
+$('#pl-zoom').addEventListener('click',()=>{PL.zoom=!PL.zoom;$('#pl-zoom').setAttribute('aria-pressed',PL.zoom);$('#pl-zoom').textContent=PL.zoom?'Show the whole area':'Zoom map to old town';plMap()});
+const plRO=new ResizeObserver(()=>plMap());plRO.observe($('#plmap'));
 function start(){
  sform();summ();route();
  const cfg=window.FIREBASE_CONFIG;
